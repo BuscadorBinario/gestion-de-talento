@@ -3,1910 +3,2671 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestión del Talento Humano - Meta</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <title>Meta - Gestión de Talento Humano</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        :root {
+            --primary-bg: linear-gradient(135deg, #0a1929 0%, #1a237e 50%, #4a148c 100%);
+            --card-bg: rgba(255, 255, 255, 0.08);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #fff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --accent-gradient: linear-gradient(135deg, #0866ff 0%, #0a7cff 100%);
+            --shadow-light: 0 4px 20px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        [data-theme="light"] {
+            --primary-bg: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 50%, #d8b4fe 100%);
+            --card-bg: rgba(0, 0, 0, 0.08);
+            --card-border: rgba(0, 0, 0, 0.1);
+            --text-primary: #1a237e;
+            --text-secondary: rgba(0, 0, 0, 0.6);
+            --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+            --shadow-light: 0 4px 20px rgba(0, 0, 0, 0.05);
+            --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
             margin: 0;
             padding: 0;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: #333;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--primary-bg);
             min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background 0.5s ease;
         }
-        header {
-            background: linear-gradient(135deg, #1877f2 0%, #0e5a8a 100%);
-            color: white;
-            text-align: center;
-            padding: 40px 20px;
-            position: relative;
-            overflow: hidden;
-        }
-        header::before {
-            content: '';
-            position: absolute;
+
+        .stars {
+            position: fixed;
             top: 0;
             left: 0;
-            right: 0;
-            bottom: 0;
-            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>') repeat;
-            opacity: 0.3;
-        }
-        .logo {
-            font-size: 4em;
-            margin-bottom: 15px;
-            animation: pulse 2s infinite;
-        }
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
-        }
-        .container {
-            max-width: 1400px;
-            margin: 30px auto;
-            padding: 30px;
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
-            animation: fadeInUp 1.5s ease-out;
-        }
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(50px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        h1, h2, h3 {
-            color: #1877f2;
-            text-align: center;
-            animation: slideInLeft 1s ease-out;
-        }
-        @keyframes slideInLeft {
-            from { opacity: 0; transform: translateX(-100px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-        .leyenda {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-wrap: wrap;
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            padding: 20px;
-            border-radius: 15px;
-            margin: 20px 0;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            animation: bounceIn 1.5s ease-out;
-        }
-        @keyframes bounceIn {
-            0% { opacity: 0; transform: scale(0.3); }
-            50% { opacity: 1; transform: scale(1.05); }
-            70% { transform: scale(0.9); }
-            100% { opacity: 1; transform: scale(1); }
-        }
-        .leyenda-item {
-            display: flex;
-            align-items: center;
-            margin: 10px 20px;
-            font-weight: bold;
-        }
-        .leyenda-color {
-            width: 30px;
-            height: 30px;
-            margin-right: 10px;
-            border-radius: 5px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-        }
-        .bajo { background-color: #28a745; }
-        .medio { background-color: #ffc107; }
-        .alto { background-color: #dc3545; }
-        table {
             width: 100%;
-            border-collapse: collapse;
-            margin: 20px 0;
-            animation: fadeIn 2s ease-out;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-            border-radius: 10px;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            display: none;
+        }
+
+        [data-theme="dark"] .stars {
+            display: block;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+            box-shadow: 0 0 4px rgba(255, 255, 255, 0.5);
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 25px 40px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideDown 0.6s ease-out;
+            box-shadow: var(--shadow-light);
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--accent-gradient);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            animation: pulse 2s infinite;
+            box-shadow: 0 4px 15px rgba(8, 102, 255, 0.3);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(8, 102, 255, 0.7); }
+            50% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(8, 102, 255, 0); }
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            background: linear-gradient(90deg, var(--text-primary), #64b5f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .user-avatar:hover {
+            transform: scale(1.1);
+        }
+
+        .clock {
+            font-size: 16px;
+            color: var(--text-secondary);
+            font-weight: bold;
+            min-width: 100px;
+            text-align: right;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 20px;
+            cursor: pointer;
+            position: relative;
+            padding: 10px;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .theme-toggle:hover::after {
+            content: 'Cambiar tema';
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--card-bg);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            white-space: nowrap;
+            box-shadow: var(--shadow-light);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out;
+            animation-fill-mode: both;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-light);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            animation: shine 3s infinite;
+            opacity: 0.5;
+        }
+
+        @keyframes shine {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.1s; }
+        .stat-card:nth-child(2) { animation-delay: 0.2s; }
+        .stat-card:nth-child(3) { animation-delay: 0.3s; }
+        .stat-card:nth-child(4) { animation-delay: 0.4s; }
+        .stat-card:nth-child(5) { animation-delay: 0.5s; }
+        .stat-card:nth-child(6) { animation-delay: 0.6s; }
+        .stat-card:nth-child(7) { animation-delay: 0.7s; }
+        .stat-card:nth-child(8) { animation-delay: 0.8s; }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover .stat-icon {
+            transform: rotate(5deg) scale(1.1);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            background: linear-gradient(90deg, var(--text-primary), #64b5f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .employees-section {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 30px;
+            animation: fadeInUp 0.6s ease-out 0.5s;
+            animation-fill-mode: both;
+            box-shadow: var(--shadow-light);
             overflow: hidden;
         }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .add-btn, .download-btn, .export-pdf-btn {
+            background: var(--accent-gradient);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 16px;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+            margin-left: 10px;
+            box-shadow: 0 4px 15px rgba(8, 102, 255, 0.3);
+            font-weight: 500;
+        }
+
+        .add-btn:hover, .download-btn:hover, .export-pdf-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(8, 102, 255, 0.4);
+        }
+
+        .add-btn:active, .download-btn:active, .export-pdf-btn:active {
+            animation: bounce 0.3s;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .add-btn:hover::after, .download-btn:hover::after, .export-pdf-btn:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            top: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--card-bg);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            white-space: nowrap;
+            box-shadow: var(--shadow-light);
+            z-index: 10;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .search-bar, .dept-filter {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 200px;
+            box-shadow: var(--shadow-light);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .search-bar:hover, .dept-filter:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .search-bar input, .dept-filter select {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            flex: 1;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-bar input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .employee-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 10px;
+            background: transparent;
+        }
+
+        .employee-table th, .employee-table td {
+            padding: 15px 20px;
+            text-align: left;
+            background: var(--card-bg);
+        }
+
+        .employee-table th {
+            background: rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .employee-table th:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .employee-table tbody tr:first-child td {
+            border-top-left-radius: 16px;
+            border-top-right-radius: 16px;
+        }
+
+        .employee-table tbody tr:last-child td {
+            border-bottom-left-radius: 16px;
+            border-bottom-right-radius: 16px;
+        }
+
+        .employee-row {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            animation: slideInLeft 0.5s ease-out;
+            animation-fill-mode: both;
+            cursor: pointer;
+            box-shadow: var(--shadow-light);
+        }
+
+        .employee-row:hover {
+            transform: translateY(-2px) scale(1.01);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .employee-row.highlight {
+            animation: highlightRow 0.5s ease-out;
+        }
+
+        @keyframes highlightRow {
+            0% { background: linear-gradient(90deg, rgba(255, 255, 255, 0.2), var(--card-bg)); box-shadow: 0 0 20px rgba(8, 102, 255, 0.3); }
+            100% { background: var(--card-bg); box-shadow: var(--shadow-light); }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                transform: translateX(-30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .employee-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-right: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .employee-status {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+            transition: all 0.3s ease;
+        }
+
+        .status-inactive {
+            background: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+        }
+
+        .status-leave {
+            background: rgba(255, 152, 0, 0.2);
+            color: #ff9800;
+        }
+
+        .status-toggle, .edit-btn, .delete-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 14px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            margin-right: 5px;
+            border: 1px solid transparent;
+        }
+
+        .status-toggle:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: rotate(180deg);
+        }
+
+        .edit-btn {
+            color: #4facfe;
+        }
+
+        .edit-btn:hover {
+            background: rgba(79, 172, 254, 0.2);
+            border-color: #4facfe;
+        }
+
+        .delete-btn {
+            color: #f44336;
+        }
+
+        .delete-btn:hover {
+            background: rgba(244, 67, 54, 0.2);
+            border-color: #f44336;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .activity-card, .performance-card, .chart-card, .task-card, .attendance-card, .vacation-card, .notification-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 25px;
+            animation: fadeInUp 0.6s ease-out;
+            animation-fill-mode: both;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-light);
+            overflow: hidden;
+        }
+
+        .activity-card:hover, .performance-card:hover, .chart-card:hover, .task-card:hover, .attendance-card:hover, .vacation-card:hover, .notification-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .activity-card { animation-delay: 0.6s; }
+
+        .additional-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .performance-card { animation-delay: 0.7s; }
+        .chart-card:nth-of-type(1) { animation-delay: 0.8s; }
+        .chart-card:nth-of-type(2) { animation-delay: 0.9s; }
+        .chart-card:nth-of-type(3) { animation-delay: 1.0s; }
+        .chart-card:nth-of-type(4) { animation-delay: 1.1s; }
+        .chart-card:nth-of-type(5) { animation-delay: 1.2s; }
+        .task-card { animation-delay: 1.3s; }
+        .attendance-card { animation-delay: 1.4s; }
+        .vacation-card { animation-delay: 1.5s; }
+        .notification-card { animation-delay: 1.6s; }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .activity-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .activity-text {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .activity-time {
+            color: var(--text-secondary);
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .performance-bar {
+            margin-bottom: 20px;
+        }
+
+        .performance-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.1);
+            height: 10px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 12px;
+            transition: width 1s ease-out;
+            animation: progressLoad 1.5s ease-out;
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        @keyframes progressLoad {
+            from { width: 0; }
+        }
+
+        .chart-container {
+            position: relative;
+            margin-bottom: 20px;
+            animation: fadeIn 1s ease-out;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
         @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .attendance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .date-selector {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 8px 12px;
+            color: var(--text-primary);
+            font-size: 12px;
+            transition: border-color 0.3s ease;
+        }
+
+        .date-selector:focus {
+            border-color: #0866ff;
+            outline: none;
+        }
+
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            background: transparent;
+        }
+
+        .attendance-table th,
+        .attendance-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--card-border);
+            transition: background 0.3s ease;
+        }
+
+        .attendance-table th {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .attendance-table tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .attendance-present {
+            color: #4caf50;
+            font-weight: bold;
+        }
+
+        .attendance-absent {
+            color: #f44336;
+            font-weight: bold;
+        }
+
+        .vacation-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .vacation-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .notification-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .notification-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(3px);
+        }
+
+        .notification-item.unread {
+            border-left: 4px solid var(--accent-gradient);
+            background: rgba(8, 102, 255, 0.1);
+        }
+
+        .notification-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .notification-text {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .notification-time {
+            color: var(--text-secondary);
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: modalFadeIn 0.3s ease-out;
+        }
+
+        @keyframes modalFadeIn {
             from { opacity: 0; }
             to { opacity: 1; }
         }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 15px;
-            text-align: center;
+
+        .modal-content {
+            background: var(--primary-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            animation: modalAppear 0.3s ease-out;
+            position: relative;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-hover);
         }
-        th {
-            background: linear-gradient(135deg, #1877f2 0%, #0e5a8a 100%);
-            color: white;
-            font-weight: bold;
+
+        @keyframes modalAppear {
+            from {
+                transform: scale(0.9) translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
         }
-        tr:nth-child(even) {
-            background-color: #f8f9fa;
-        }
-        tr:hover {
-            background-color: #e3f2fd;
-            transform: scale(1.01);
-            transition: all 0.3s ease;
-        }
-        input[type="number"] {
-            width: 60px;
-            padding: 5px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            text-align: center;
-            transition: background-color 0.3s ease;
-        }
-        input[type="number"]:focus {
-            outline: none;
-            border-color: #1877f2;
-            box-shadow: 0 0 5px rgba(24, 119, 242, 0.5);
-        }
-        .promedio-cell {
-            font-weight: bold;
-            color: #1877f2;
-        }
-        .info-card {
-            background: white;
-            padding: 25px;
-            border-radius: 15px;
-            margin: 15px 0;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+
+        .modal-header {
             display: flex;
+            justify-content: space-between;
             align-items: center;
-            transition: transform 0.3s ease;
-            animation: slideInRight 1s ease-out;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--card-border);
         }
-        @keyframes slideInRight {
-            from { opacity: 0; transform: translateX(100px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-        .info-card:hover {
-            transform: translateY(-5px);
-        }
-        .info-card i {
-            font-size: 2.5em;
-            margin-right: 20px;
-            color: #1877f2;
-            flex-shrink: 0;
-            animation: rotateIn 1s ease-out;
-        }
-        @keyframes rotateIn {
-            from { transform: rotate(-180deg); opacity: 0; }
-            to { transform: rotate(0deg); opacity: 1; }
-        }
-        .info-card-content {
-            flex: 1;
-        }
-        .info-card h3 {
-            margin: 0 0 10px 0;
-            color: #1877f2;
-        }
-        .info-card p {
-            margin: 0;
-            line-height: 1.6;
-            color: #555;
-        }
-        .analisis, .recomendaciones {
-            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
-            padding: 25px;
-            border-radius: 15px;
-            margin: 20px 0;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-        }
-        .recomendaciones {
-            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
-        }
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            margin: 20px 0;
-        }
-        .kpi-card {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            padding: 20px;
-            border-radius: 15px;
-            text-align: center;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            animation: bounceInKPI 1s ease-out;
-        }
-        @keyframes bounceInKPI {
-            0% { opacity: 0; transform: scale(0.3); }
-            50% { opacity: 1; transform: scale(1.05); }
-            70% { transform: scale(0.9); }
-            100% { opacity: 1; transform: scale(1); }
-        }
-        .kpi-card i {
-            font-size: 3em;
-            color: #28a745;
-            margin-bottom: 10px;
-            animation: spinIn 1s ease-out;
-        }
-        @keyframes spinIn {
-            from { transform: rotate(360deg); opacity: 0; }
-            to { transform: rotate(0deg); opacity: 1; }
-        }
-        .kpi-value {
-            font-size: 2em;
-            font-weight: bold;
-            color: #1877f2;
-        }
-        .grid-charts {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
-            margin: 20px 0;
-            animation: fadeIn 4s ease-out;
-        }
-        .chart-container {
-            position: relative;
-            background: white;
-            border-radius: 15px;
-            padding: 20px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            animation: zoomInChart 1s ease-out;
-            display: flex;
-            flex-direction: column;
-        }
-        @keyframes zoomInChart {
-            from { opacity: 0; transform: scale(0.8); }
-            to { opacity: 1; transform: scale(1); }
-        }
-        .chart-container h4 {
-            text-align: center;
-            margin: 0 0 15px 0;
-            color: #1877f2;
-            font-size: 14px;
-        }
-        .chart-wrapper {
-            position: relative;
-            height: 250px;
-            width: 100%;
-        }
-        button {
-            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-            color: white;
-            padding: 12px 24px;
+
+        .close-btn {
+            background: none;
             border: none;
-            border-radius: 25px;
+            color: var(--text-secondary);
+            font-size: 24px;
             cursor: pointer;
-            margin: 10px;
-            font-weight: bold;
             transition: all 0.3s ease;
-            animation: fadeInUp 1s ease-out;
-        }
-        button:hover {
-            background: linear-gradient(135deg, #218838 0%, #1ea085 100%);
-            transform: translateY(-3px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-        }
-        button.pause-btn {
-            background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
-        }
-        button.pause-btn:hover {
-            background: linear-gradient(135deg, #e0a800 0%, #d39e00 100%);
-        }
-        button.stop-btn {
-            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
-        }
-        button.stop-btn:hover {
-            background: linear-gradient(135deg, #c82333 0%, #bd2130 100%);
-        }
-        .search-bar {
-            width: 100%;
-            padding: 10px;
-            margin: 10px 0;
-            border: 1px solid #ddd;
-            border-radius: 25px;
-            font-size: 16px;
-            animation: fadeInSearch 1s ease-out;
-        }
-        @keyframes fadeInSearch {
-            from { opacity: 0; transform: scale(0.9); }
-            to { opacity: 1; transform: scale(1); }
-        }
-        .color-based {
-            transition: background-color 0.3s ease;
-        }
-        .bajo-color { background-color: #d4edda !important; }
-        .medio-color { background-color: #fff3cd !important; }
-        .alto-color { background-color: #f8d7da !important; }
-        .control-buttons {
-            text-align: center;
-            margin: 20px 0;
-        }
-        .status-indicator {
-            display: inline-block;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-weight: bold;
-            margin: 10px;
-            animation: pulse 2s infinite;
-        }
-        .status-running {
-            background: #d4edda;
-            color: #155724;
-        }
-        .status-paused {
-            background: #fff3cd;
-            color: #856404;
-        }
-        .status-stopped {
-            background: #f8d7da;
-            color: #721c24;
-        }
-        .valores-meta {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            margin: 20px 0;
-        }
-        .valor-card {
-            background: white;
-            padding: 25px;
-            border-radius: 15px;
-            text-align: center;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            transition: transform 0.3s ease;
-        }
-        .valor-card:hover {
-            transform: translateY(-10px);
-        }
-        .valor-card i {
-            font-size: 3em;
-            color: #1877f2;
-            margin-bottom: 15px;
-        }
-        .valor-card h4 {
-            color: #1877f2;
-            margin: 10px 0;
-        }
-        .programas-meta {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 20px;
-            margin: 20px 0;
-        }
-        .programa-meta-card {
-            background: white;
-            padding: 25px;
-            border-radius: 15px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            transition: transform 0.3s ease;
-        }
-        .programa-meta-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-        }
-        .programa-icon {
-            width: 60px;
-            height: 60px;
-            background: linear-gradient(135deg, #1877f2 0%, #0e5a8a 100%);
+            padding: 5px;
             border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 15px;
         }
-        .programa-icon i {
-            font-size: 2em;
-            color: white;
+
+        .close-btn:hover {
+            color: #f44336;
+            background: rgba(244, 67, 54, 0.1);
+            transform: rotate(90deg);
         }
-        .programa-meta-card h4 {
-            color: #1877f2;
-            margin: 10px 0;
+
+        .form-group {
+            margin-bottom: 20px;
         }
-        .programa-stats {
-            display: flex;
-            justify-content: space-around;
-            margin-top: 15px;
-            padding-top: 15px;
-            border-top: 2px solid #e9ecef;
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            font-weight: 500;
         }
-        .programa-stats span {
-            font-size: 0.9em;
-            color: #666;
-        }
-        .beneficios-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 20px;
-            margin: 20px 0;
-        }
-        .beneficio-card {
-            background: white;
-            padding: 20px;
-            border-radius: 15px;
-            text-align: center;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            transition: transform 0.3s ease;
-        }
-        .beneficio-card:hover {
-            transform: scale(1.05);
-        }
-        .beneficio-card i {
-            font-size: 2.5em;
-            color: #28a745;
-            margin-bottom: 10px;
-        }
-        .beneficio-card h4 {
-            color: #1877f2;
-            margin: 10px 0;
-        }
-        .beneficio-badge {
-            display: inline-block;
-            background: linear-gradient(135deg, #1877f2 0%, #0e5a8a 100%);
-            color: white;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 0.85em;
-            margin-top: 10px;
-        }
-        .diversidad-meta {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 30px;
-            margin: 20px 0;
-        }
-        .diversidad-card {
-            background: white;
-            padding: 25px;
-            border-radius: 15px;
-            text-align: center;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-        }
-        .diversidad-circle {
-            position: relative;
-            width: 120px;
-            height: 120px;
-            margin: 0 auto 15px;
-        }
-        .diversidad-circle svg {
-            transform: rotate(-90deg);
-        }
-        .percentage-text {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 1.8em;
-            font-weight: bold;
-            color: #1877f2;
-        }
-        .diversidad-card h4 {
-            color: #1877f2;
-            margin: 10px 0;
-        }
-        .reconocimientos-meta {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin: 20px 0;
-        }
-        .reconocimiento-item {
-            background: white;
-            padding: 25px;
-            border-radius: 15px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-        }
-        .reconocimiento-item i {
-            font-size: 3em;
-            color: #ffc107;
-            margin-bottom: 15px;
-        }
-        .reconocimiento-item h4 {
-            color: #1877f2;
-            margin: 10px 0;
-        }
-        .productos-meta {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 20px;
-            margin: 20px 0;
-        }
-        .producto-card {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            padding: 25px;
-            border-radius: 15px;
-            text-align: center;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            transition: all 0.3s ease;
-        }
-        .producto-card:hover {
-            background: linear-gradient(135deg, #1877f2 0%, #0e5a8a 100%);
-            color: white;
-            transform: translateY(-5px);
-        }
-        .producto-card i {
-            font-size: 3em;
-            color: #1877f2;
-            margin-bottom: 15px;
-            transition: color 0.3s ease;
-        }
-        .producto-card:hover i {
-            color: white;
-        }
-        .producto-card h4 {
-            color: #1877f2;
-            margin: 10px 0;
-            transition: color 0.3s ease;
-        }
-        .producto-card:hover h4 {
-            color: white;
-        }
-        .campus-info {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin: 20px 0;
-        }
-        .campus-card {
-            background: white;
-            border-radius: 15px;
-            overflow: hidden;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            transition: transform 0.3s ease;
-        }
-        .campus-card:hover {
-            transform: scale(1.05);
-        }
-        .campus-card img {
+
+        .form-group input, .form-group select {
             width: 100%;
-            height: 150px;
-            object-fit: cover;
+            padding: 14px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
         }
-        .campus-card h4 {
-            color: #1877f2;
-            margin: 15px;
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: #0866ff;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(8, 102, 255, 0.1);
         }
-        .campus-card p {
-            margin: 10px 15px;
-            color: #666;
+
+        .form-group input.error, .form-group select.error {
+            border-color: #ff6b6b;
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
         }
-        .hackathon-stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin: 20px 0;
+
+        .error-message {
+            color: #ff6b6b;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+            font-style: italic;
         }
-        .stat-box {
-            background: white;
-            padding: 25px;
-            border-radius: 15px;
-            text-align: center;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-        }
-        .stat-box i {
-            font-size: 3em;
-            color: #1877f2;
-            margin-bottom: 15px;
-        }
-        .stat-box h4 {
-            color: #1877f2;
-            margin: 10px 0;
-        }
-        .mentoria-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin: 20px 0;
-        }
-        .mentoria-card {
-            background: white;
-            padding: 25px;
-            border-radius: 15px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            text-align: center;
-        }
-        .mentoria-card i {
-            font-size: 3em;
-            color: #28a745;
-            margin-bottom: 15px;
-        }
-        .mentoria-card h4 {
-            color: #1877f2;
-            margin: 10px 0;
-        }
-        .mentoria-badge {
-            display: inline-block;
-            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-            color: white;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 0.85em;
-            margin-top: 10px;
-        }
-        .metricas-engagement {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            margin: 20px 0;
-        }
-        .metrica-card {
-            background: white;
-            padding: 25px;
-            border-radius: 15px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            text-align: center;
-            transition: transform 0.3s ease;
-        }
-        .metrica-card:hover {
-            transform: translateY(-10px);
-        }
-        .metrica-icon i {
-            font-size: 3em;
-            color: #1877f2;
-            margin-bottom: 15px;
-        }
-        .metrica-valor {
-            font-size: 2.5em;
-            font-weight: bold;
-            color: #28a745;
-            margin: 10px 0;
-        }
-        .metrica-titulo {
-            font-size: 1.1em;
-            font-weight: bold;
-            color: #1877f2;
-            margin: 10px 0;
-        }
-        .metrica-descripcion {
-            font-size: 0.9em;
-            color: #666;
-        }
-        .rsc-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin: 20px 0;
-        }
-        .rsc-card {
-            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
-            padding: 25px;
-            border-radius: 15px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            text-align: center;
-        }
-        .rsc-card i {
-            font-size: 3em;
-            color: #28a745;
-            margin-bottom: 15px;
-        }
-        .rsc-card h4 {
-            color: #155724;
-            margin: 10px 0;
-        }
-        .timeline-reclutamiento {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            margin: 20px 0;
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--accent-gradient);
+            border: none;
+            border-radius: 16px;
+            color: var(--text-primary);
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
             position: relative;
-            padding-left: 50px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(8, 102, 255, 0.3);
         }
-        .timeline-reclutamiento::before {
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(8, 102, 255, 0.4);
+        }
+
+        .submit-btn:active {
+            animation: bounce 0.3s;
+        }
+
+        .submit-btn.loading::after {
             content: '';
             position: absolute;
-            left: 20px;
-            top: 0;
-            bottom: 0;
-            width: 4px;
-            background: linear-gradient(180deg, #1877f2 0%, #28a745 100%);
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--text-primary);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
         }
-        .timeline-reclutamiento-item {
-            background: white;
-            padding: 20px;
-            border-radius: 15px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            position: relative;
+
+        @keyframes spin {
+            to { transform: translateY(-50%) rotate(360deg); }
         }
-        .timeline-num {
-            position: absolute;
-            left: -50px;
-            top: 20px;
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .task-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .task-icon {
             width: 40px;
             height: 40px;
-            background: linear-gradient(135deg, #1877f2 0%, #0e5a8a 100%);
-            border-radius: 50%;
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white;
-            font-weight: bold;
-            font-size: 1.2em;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            font-size: 18px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
         }
-        .timeline-reclutamiento-item h4 {
-            color: #1877f2;
-            margin: 0 0 10px 0;
+
+        .employee-details {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .employee-details p {
+            margin-bottom: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .employee-details p:last-child {
+            border-bottom: none;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .pagination-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 12px 16px;
+            border-radius: 12px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            min-width: 45px;
+        }
+
+        .pagination-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-light);
+        }
+
+        .pagination-btn.active {
+            background: var(--accent-gradient);
+            box-shadow: 0 4px 15px rgba(8, 102, 255, 0.3);
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .additional-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 15px;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .add-btn, .download-btn, .export-pdf-btn {
+                margin-left: 0;
+                justify-content: center;
+            }
+
+            .employee-table th, .employee-table td {
+                font-size: 12px;
+                padding: 12px 10px;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+
+            .search-bar, .dept-filter {
+                min-width: auto;
+            }
+
+            .attendance-table {
+                font-size: 11px;
+            }
+
+            .attendance-table th,
+            .attendance-table td {
+                padding: 8px 5px;
+            }
+
+            .attendance-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .modal-content {
+                padding: 20px;
+                margin: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .employee-table {
+                font-size: 11px;
+            }
+
+            .additional-content {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
-<body>
-    <header>
-        <div class="logo">∞</div>
-        <h1>Meta - Gestión del Talento Humano</h1>
-        <p>Área de Sistemas e Informática - Innovación Tecnológica | Octubre 2025</p>
-    </header>
-
+<body data-theme="dark">
+    <div class="stars" id="stars"></div>
+    
     <div class="container">
-        <h2>Evaluación de Desempeño en Meta</h2>
-        
-        <div class="leyenda">
-            <div class="leyenda-item">
-                <div class="leyenda-color bajo"></div>
-                <span>1 - Bajo</span>
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fab fa-meta"></i>
+                </div>
+                <div>
+                    <h1>Sistema HR Meta</h1>
+                    <p style="font-size: 12px; color: var(--text-secondary);">Gestión Inteligente de Talento Humano</p>
+                </div>
             </div>
-            <div class="leyenda-item">
-                <div class="leyenda-color medio"></div>
-                <span>3 - Medio</span>
+            <div class="user-info">
+                <div>
+                    <div style="text-align: right; margin-bottom: 5px;">Mark Zuckerberg</div>
+                    <div style="font-size: 12px; color: var(--text-secondary);">CEO</div>
+                </div>
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="clock" id="clock"></div>
+                <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema">
+                    <i class="fas fa-moon"></i>
+                </button>
             </div>
-            <div class="leyenda-item">
-                <div class="leyenda-color alto"></div>
-                <span>5 - Alto</span>
-            </div>
-        </div>
+        </header>
 
-        <input type="text" class="search-bar" id="searchPosicion" placeholder="Buscar posición..." onkeyup="buscarPosicion()">
-
-        <div class="control-buttons">
-            <button onclick="iniciarActualizacionAutomatica()">
-                <i class="fas fa-play"></i> Iniciar Actualización Automática
-            </button>
-            <button class="pause-btn" onclick="pausarActualizacion()">
-                <i class="fas fa-pause"></i> Pausar
-            </button>
-            <button class="stop-btn" onclick="detenerActualizacion()">
-                <i class="fas fa-stop"></i> Detener
-            </button>
-            <button onclick="generarDatos()">
-                <i class="fas fa-sync"></i> Generar Datos Manual
-            </button>
-            <div id="statusIndicator" class="status-indicator status-stopped">
-                <i class="fas fa-circle"></i> Detenido
-            </div>
-        </div>
-
-        <table id="tablaEvaluacion">
-            <thead>
-                <tr>
-                    <th>Posición en Meta</th>
-                    <th>E01: Liderazgo</th>
-                    <th>E02: Innovación</th>
-                    <th>E03: Colaboración</th>
-                    <th>E04: Impacto</th>
-                    <th>Promedio</th>
-                </tr>
-            </thead>
-            <tbody>
-            </tbody>
-        </table>
-
-        <div id="kpi-grid" class="kpi-grid" style="display: none;">
-            <div class="kpi-card">
-                <i class="fas fa-chart-line"></i>
-                <div class="kpi-value" id="kpi-promedio">0</div>
-                <p>Promedio General</p>
-            </div>
-            <div class="kpi-card">
-                <i class="fas fa-users"></i>
-                <div class="kpi-value" id="kpi-alto">0</div>
-                <p>Alto Desempeño</p>
-            </div>
-            <div class="kpi-card">
-                <i class="fas fa-exclamation-triangle"></i>
-                <div class="kpi-value" id="kpi-bajo">0</div>
-                <p>Bajo Desempeño</p>
-            </div>
-            <div class="kpi-card">
-                <i class="fas fa-percentage"></i>
-                <div class="kpi-value" id="kpi-satisfaccion">0%</div>
-                <p>Satisfacción</p>
-            </div>
-            <div class="kpi-card">
-                <i class="fas fa-briefcase"></i>
-                <div class="kpi-value" id="kpi-rotacion">5%</div>
-                <p>Tasa de Rotación</p>
-            </div>
-            <div class="kpi-card">
-                <i class="fas fa-clock"></i>
-                <div class="kpi-value" id="kpi-productividad">92%</div>
-                <p>Productividad</p>
-            </div>
-        </div>
-
-        <div id="analisis" class="analisis" style="display: none;">
-            <div class="info-card">
-                <i class="fas fa-chart-bar"></i>
-                <div class="info-card-content">
-                    <h3>Análisis General de Desempeño</h3>
-                    <p id="textoAnalisis">Se actualizará con datos generados.</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="grid-charts" id="gridCharts" style="display: none;">
-            <div class="chart-container">
-                <h4>Promedios por Criterio</h4>
-                <div class="chart-wrapper">
-                    <canvas id="graficoBarras"></canvas>
-                </div>
-            </div>
-            <div class="chart-container">
-                <h4>Distribución por Niveles</h4>
-                <div class="chart-wrapper">
-                    <canvas id="graficoPastel"></canvas>
-                </div>
-            </div>
-            <div class="chart-container">
-                <h4>Tendencia Histórica</h4>
-                <div class="chart-wrapper">
-                    <canvas id="graficoLinea"></canvas>
-                </div>
-            </div>
-            <div class="chart-container">
-                <h4>Top 3 Performers</h4>
-                <div class="chart-wrapper">
-                    <canvas id="graficoDoughnut"></canvas>
-                </div>
-            </div>
-            <div class="chart-container">
-                <h4>Perfil Radar - Promedio</h4>
-                <div class="chart-wrapper">
-                    <canvas id="graficoRadar"></canvas>
-                </div>
-            </div>
-            <div class="chart-container">
-                <h4>Fortalezas por Área</h4>
-                <div class="chart-wrapper">
-                    <canvas id="graficoPolar"></canvas>
-                </div>
-            </div>
-            <div class="chart-container">
-                <h4>Comparativa de Equipos</h4>
-                <div class="chart-wrapper">
-                    <canvas id="graficoBarrasHorizontal"></canvas>
-                </div>
-            </div>
-            <div class="chart-container">
-                <h4>Evolución Mensual</h4>
-                <div class="chart-wrapper">
-                    <canvas id="graficoArea"></canvas>
-                </div>
-            </div>
-            <div class="chart-container">
-                <h4>Distribución de Competencias</h4>
-                <div class="chart-wrapper">
-                    <canvas id="graficoMixto"></canvas>
-                </div>
-            </div>
-        </div>
-
-        <div class="seccion-extra">
-            <h3><i class="fas fa-globe"></i> Valores Fundamentales de Meta</h3>
-            <div class="valores-meta">
-                <div class="valor-card">
-                    <i class="fas fa-rocket"></i>
-                    <h4>Actúa Rápido</h4>
-                    <p>Velocidad e innovación en cada decisión. La agilidad es nuestra ventaja competitiva.</p>
-                </div>
-                <div class="valor-card">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
                     <i class="fas fa-users"></i>
-                    <h4>Enfócate en el Impacto</h4>
-                    <p>Priorizar lo que realmente importa para millones de usuarios globalmente.</p>
                 </div>
-                <div class="valor-card">
-                    <i class="fas fa-building"></i>
-                    <h4>Construye Valor Social</h4>
-                    <p>Crear valor real y positivo para la comunidad mundial.</p>
-                </div>
-                <div class="valor-card">
-                    <i class="fas fa-eye"></i>
-                    <h4>Sé Transparente</h4>
-                    <p>Comunicación directa y honesta en todos los niveles.</p>
-                </div>
-                <div class="valor-card">
-                    <i class="fas fa-handshake"></i>
-                    <h4>Construye Cosas Increíbles</h4>
-                    <p>Excelencia técnica y creatividad en cada proyecto desarrollado.</p>
-                </div>
+                <div class="stat-value" id="totalEmployees">0</div>
+                <div class="stat-label">Total Empleados</div>
             </div>
-        </div>
-
-        <div class="seccion-extra">
-            <h3><i class="fas fa-brain"></i> Programas de Desarrollo Meta</h3>
-            <div class="programas-meta">
-                <div class="programa-meta-card">
-                    <div class="programa-icon"><i class="fas fa-graduation-cap"></i></div>
-                    <h4>Universidad Meta</h4>
-                    <p>Programa intensivo de 6 semanas para nuevos ingenieros con inmersión total en tecnologías Meta.</p>
-                    <div class="programa-stats">
-                        <span><i class="fas fa-users"></i> 500+ graduados/año</span>
-                        <span><i class="fas fa-star"></i> 4.8/5.0 satisfacción</span>
-                    </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <i class="fas fa-user-plus"></i>
                 </div>
-                <div class="programa-meta-card">
-                    <div class="programa-icon"><i class="fas fa-code"></i></div>
-                    <h4>Bootcamp de Ingeniería</h4>
-                    <p>Inmersión técnica profunda en arquitecturas core, React, GraphQL y sistemas distribuidos.</p>
-                    <div class="programa-stats">
-                        <span><i class="fas fa-clock"></i> 12 semanas</span>
-                        <span><i class="fas fa-certificate"></i> Certificación oficial</span>
-                    </div>
-                </div>
-                <div class="programa-meta-card">
-                    <div class="programa-icon"><i class="fas fa-user-tie"></i></div>
-                    <h4>Desarrollo de Liderazgo</h4>
-                    <p>Programa integral para formar líderes que impulsen el cambio y la innovación.</p>
-                    <div class="programa-stats">
-                        <span><i class="fas fa-users"></i> 200+ líderes capacitados</span>
-                        <span><i class="fas fa-chart-line"></i> 95% tasa de retención</span>
-                    </div>
-                </div>
-                <div class="programa-meta-card">
-                    <div class="programa-icon"><i class="fas fa-robot"></i></div>
-                    <h4>Academia de IA/ML</h4>
-                    <p>Especialización avanzada en Inteligencia Artificial, modelos de lenguaje y deep learning.</p>
-                    <div class="programa-stats">
-                        <span><i class="fas fa-brain"></i> PyTorch & LLaMA</span>
-                        <span><i class="fas fa-trophy"></i> Entrenamiento élite</span>
-                    </div>
-                </div>
-                <div class="programa-meta-card">
-                    <div class="programa-icon"><i class="fas fa-shield-alt"></i></div>
-                    <h4>Seguridad y Privacidad</h4>
-                    <p>Capacitación especializada en ciberseguridad, protección de datos y ética digital.</p>
-                    <div class="programa-stats">
-                        <span><i class="fas fa-lock"></i> Certificación avanzada</span>
-                        <span><i class="fas fa-users"></i> 100% del equipo tech</span>
-                    </div>
-                </div>
-                <div class="programa-meta-card">
-                    <div class="programa-icon"><i class="fas fa-vr-cardboard"></i></div>
-                    <h4>Desarrollo en Realidad Virtual</h4>
-                    <p>Creación de experiencias inmersivas con Quest y tecnologías de metaverso.</p>
-                    <div class="programa-stats">
-                        <span><i class="fas fa-headset"></i> Quest SDK</span>
-                        <span><i class="fas fa-star"></i> Programa exclusivo</span>
-                    </div>
-                </div>
+                <div class="stat-value" id="newHires">0</div>
+                <div class="stat-label">Nuevas Contrataciones</div>
             </div>
-        </div>
-
-        <div class="seccion-extra">
-            <h3><i class="fas fa-gift"></i> Beneficios y Compensación Meta</h3>
-            <div class="beneficios-grid">
-                <div class="beneficio-card">
-                    <i class="fas fa-dollar-sign"></i>
-                    <h4>Salario Competitivo</h4>
-                    <p>Top 10% industria tecnológica mundial</p>
-                    <span class="beneficio-badge">Equity + Bonos Anuales</span>
-                </div>
-                <div class="beneficio-card">
-                    <i class="fas fa-home"></i>
-                    <h4>Trabajo Remoto</h4>
-                    <p>Modelo híbrido flexible a nivel global</p>
-                    <span class="beneficio-badge">Work From Anywhere</span>
-                </div>
-                <div class="beneficio-card">
-                    <i class="fas fa-utensils"></i>
-                    <h4>Programa de Comidas</h4>
-                    <p>Alimentación gratuita en todos los campus</p>
-                    <span class="beneficio-badge">$20/día para remotos</span>
-                </div>
-                <div class="beneficio-card">
-                    <i class="fas fa-heartbeat"></i>
-                    <h4>Bienestar Integral</h4>
-                    <p>Seguro médico premium para toda la familia</p>
-                    <span class="beneficio-badge">Salud mental incluida</span>
-                </div>
-                <div class="beneficio-card">
-                    <i class="fas fa-baby"></i>
-                    <h4>Licencia Parental</h4>
-                    <p>4 meses pagados completamente</p>
-                    <span class="beneficio-badge">Ambos padres</span>
-                </div>
-                <div class="beneficio-card">
-                    <i class="fas fa-plane"></i>
-                    <h4>Vacaciones</h4>
-                    <p>21+ días anuales de descanso</p>
-                    <span class="beneficio-badge">PTO Flexible</span>
-                </div>
-                <div class="beneficio-card">
-                    <i class="fas fa-dumbbell"></i>
-                    <h4>Fitness y Deporte</h4>
-                    <p>Gimnasios completos en campus</p>
-                    <span class="beneficio-badge">Clases grupales gratis</span>
-                </div>
-                <div class="beneficio-card">
-                    <i class="fas fa-bus"></i>
-                    <h4>Transporte</h4>
-                    <p>Shuttles gratuitos y estacionamiento</p>
-                    <span class="beneficio-badge">Subsidio transporte</span>
-                </div>
-                <div class="beneficio-card">
-                    <i class="fas fa-laptop"></i>
-                    <h4>Equipamiento Tech</h4>
-                    <p>MacBook Pro + periféricos premium</p>
-                    <span class="beneficio-badge">Renovación cada 2 años</span>
-                </div>
-                <div class="beneficio-card">
-                    <i class="fas fa-book"></i>
-                    <h4>Desarrollo Continuo</h4>
-                    <p>$5,000 anuales para capacitación</p>
-                    <span class="beneficio-badge">Conferencias pagadas</span>
-                </div>
-                <div class="beneficio-card">
-                    <i class="fas fa-graduation-cap"></i>
-                    <h4>Educación Superior</h4>
-                    <p>Reembolso de estudios avanzados</p>
-                    <span class="beneficio-badge">Masters y PhDs</span>
-                </div>
-                <div class="beneficio-card">
-                    <i class="fas fa-piggy-bank"></i>
-                    <h4>Plan de Retiro 401k</h4>
-                    <p>Matching del 50% de contribuciones</p>
-                    <span class="beneficio-badge">Hasta $10,000/año</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="seccion-extra">
-            <h3><i class="fas fa-chart-pie"></i> Diversidad e Inclusión en Meta</h3>
-            <div class="diversidad-meta">
-                <div class="diversidad-card">
-                    <div class="diversidad-circle" data-percentage="36.9">
-                        <svg viewBox="0 0 36 36">
-                            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e9ecef" stroke-width="3"/>
-                            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#1877f2" stroke-width="3" stroke-dasharray="36.9, 100"/>
-                        </svg>
-                        <div class="percentage-text">36.9%</div>
-                    </div>
-                    <h4>Mujeres en Meta</h4>
-                    <p>Fuerza laboral global 2024</p>
-                </div>
-                <div class="diversidad-card">
-                    <div class="diversidad-circle" data-percentage="25.5">
-                        <svg viewBox="0 0 36 36">
-                            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e9ecef" stroke-width="3"/>
-                            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#28a745" stroke-width="3" stroke-dasharray="25.5, 100"/>
-                        </svg>
-                        <div class="percentage-text">25.5%</div>
-                    </div>
-                    <h4>Mujeres en Tecnología</h4>
-                    <p>Roles técnicos e ingeniería</p>
-                </div>
-                <div class="diversidad-card">
-                    <div class="diversidad-circle" data-percentage="52.1">
-                        <svg viewBox="0 0 36 36">
-                            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e9ecef" stroke-width="3"/>
-                            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#ffc107" stroke-width="3" stroke-dasharray="52.1, 100"/>
-                        </svg>
-                        <div class="percentage-text">52.1%</div>
-                    </div>
-                    <h4>Personas de Color</h4>
-                    <p>Fuerza laboral en Estados Unidos</p>
-                </div>
-                <div class="diversidad-card">
-                    <div class="diversidad-circle" data-percentage="30.4">
-                        <svg viewBox="0 0 36 36">
-                            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e9ecef" stroke-width="3"/>
-                            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#dc3545" stroke-width="3" stroke-dasharray="30.4, 100"/>
-                        </svg>
-                        <div class="percentage-text">30.4%</div>
-                    </div>
-                    <h4>Liderazgo Femenino</h4>
-                    <p>Mujeres en posiciones senior</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="seccion-extra">
-            <h3><i class="fas fa-trophy"></i> Cultura de Reconocimiento Meta</h3>
-            <div class="reconocimientos-meta">
-                <div class="reconocimiento-item">
-                    <i class="fas fa-medal"></i>
-                    <h4>Bonos Entre Pares</h4>
-                    <p>Los empleados pueden otorgar bonos de $150-$200 a compañeros que demuestren excelencia. Sistema descentralizado de reconocimiento.</p>
-                </div>
-                <div class="reconocimiento-item">
-                    <i class="fas fa-star"></i>
-                    <h4>Revisiones Semestrales</h4>
-                    <p>Evaluaciones de desempeño cada 6 meses con feedback 360° y oportunidades de crecimiento identificadas.</p>
-                </div>
-                <div class="reconocimiento-item">
-                    <i class="fas fa-award"></i>
-                    <h4>Premios de Impacto</h4>
-                    <p>Reconocimiento especial por proyectos que transforman productos y generan valor real para usuarios.</p>
-                </div>
-                <div class="reconocimiento-item">
-                    <i class="fas fa-comments"></i>
-                    <h4>Cultura de Feedback</h4>
-                    <p>Retroalimentación continua, transparente y constructiva en todos los niveles organizacionales.</p>
-                </div>
-                <div class="reconocimiento-item">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
                     <i class="fas fa-chart-line"></i>
-                    <h4>Promociones Basadas en Mérito</h4>
-                    <p>Sistema transparente de ascensos fundamentado en impacto demostrado y potencial de liderazgo.</p>
                 </div>
-                <div class="reconocimiento-item">
-                    <i class="fas fa-gem"></i>
-                    <h4>Equity Refresh</h4>
-                    <p>Renovación anual de acciones para empleados de alto desempeño, asegurando retención del talento.</p>
+                <div class="stat-value" id="avgPerformance">0%</div>
+                <div class="stat-label">Rendimiento Promedio</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="stat-value" id="payroll">$0</div>
+                <div class="stat-label">Nómina Mensual</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%);">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-value" id="avgAttendance">0%</div>
+                <div class="stat-label">Asistencia Hoy</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #ffd23f 0%, #ff6b6b 100%);">
+                    <i class="fas fa-tasks"></i>
+                </div>
+                <div class="stat-value" id="pendingTasks">0</div>
+                <div class="stat-label">Tareas Pendientes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);">
+                    <i class="fas fa-plane"></i>
+                </div>
+                <div class="stat-value" id="vacations">0</div>
+                <div class="stat-label">Vacaciones Pendientes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #e17055 0%, #fdcb6e 100%);">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <div class="stat-value" id="turnover">0%</div>
+                <div class="stat-label">Tasa de Rotación</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="employees-section">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-users"></i>
+                        Empleados Activos
+                    </h2>
+                    <div>
+                        <button class="add-btn" onclick="openModal('employee')" data-tooltip="Agregar nuevo empleado">
+                            <i class="fas fa-plus"></i>
+                            Agregar Empleado
+                        </button>
+                        <button class="download-btn" onclick="downloadCSV()" data-tooltip="Descargar datos en CSV">
+                            <i class="fas fa-download"></i>
+                            Descargar CSV
+                        </button>
+                        <button class="export-pdf-btn" onclick="exportToPDF()" data-tooltip="Exportar a PDF">
+                            <i class="fas fa-file-pdf"></i>
+                            Exportar PDF
+                        </button>
+                    </div>
+                </div>
+                <div class="filters">
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Buscar empleados..." id="searchInput" oninput="filterEmployees()" aria-label="Buscar empleados">
+                    </div>
+                    <div class="dept-filter">
+                        <i class="fas fa-filter"></i>
+                        <select id="deptFilter" onchange="filterEmployees()" aria-label="Filtrar por departamento">
+                            <option value="">Todos los departamentos</option>
+                            <option value="Ingeniería">Ingeniería</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Ventas">Ventas</option>
+                            <option value="Recursos Humanos">Recursos Humanos</option>
+                            <option value="Finanzas">Finanzas</option>
+                            <option value="Producto">Producto</option>
+                        </select>
+                    </div>
+                </div>
+                <table class="employee-table" role="grid">
+                    <thead>
+                        <tr>
+                            <th onclick="sortEmployees('name')" aria-sort="none">Nombre <i class="fas fa-sort"></i></th>
+                            <th onclick="sortEmployees('role')" aria-sort="none">Puesto <i class="fas fa-sort"></i></th>
+                            <th onclick="sortEmployees('dept')" aria-sort="none">Departamento <i class="fas fa-sort"></i></th>
+                            <th onclick="sortEmployees('salary')" aria-sort="none">Salario <i class="fas fa-sort"></i></th>
+                            <th>Estado</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employeesList"></tbody>
+                </table>
+                <div class="pagination" id="pagination"></div>
+            </div>
+
+            <div class="sidebar">
+                <div class="activity-card">
+                    <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px; font-weight: 600;">
+                        <i class="fas fa-bell"></i>
+                        Actividad Reciente
+                    </h3>
+                    <div id="activityList"></div>
                 </div>
             </div>
         </div>
 
-        <div class="seccion-extra">
-            <h3><i class="fas fa-rocket"></i> Tecnologías y Productos Meta</h3>
-            <div class="productos-meta">
-                <div class="producto-card">
-                    <i class="fab fa-facebook"></i>
-                    <h4>Facebook</h4>
-                    <p>3+ mil millones de usuarios activos mensuales</p>
-                </div>
-                <div class="producto-card">
-                    <i class="fab fa-instagram"></i>
-                    <h4>Instagram</h4>
-                    <p>2+ mil millones de usuarios compartiendo momentos</p>
-                </div>
-                <div class="producto-card">
-                    <i class="fab fa-whatsapp"></i>
-                    <h4>WhatsApp</h4>
-                    <p>2+ mil millones conectándose globalmente</p>
-                </div>
-                <div class="producto-card">
-                    <i class="fas fa-vr-cardboard"></i>
-                    <h4>Quest VR</h4>
-                    <p>Líderes mundiales en realidad virtual inmersiva</p>
-                </div>
-                <div class="producto-card">
-                    <i class="fas fa-cube"></i>
-                    <h4>Metaverso</h4>
-                    <p>El futuro de la interacción social digital</p>
-                </div>
-                <div class="producto-card">
-                    <i class="fas fa-robot"></i>
-                    <h4>LLaMA AI</h4>
-                    <p>Modelo de lenguaje open source revolucionario</p>
-                </div>
-                <div class="producto-card">
-                    <i class="fab fa-react"></i>
-                    <h4>React</h4>
-                    <p>Framework web más usado mundialmente</p>
-                </div>
-                <div class="producto-card">
-                    <i class="fas fa-network-wired"></i>
-                    <h4>GraphQL</h4>
-                    <p>Lenguaje de consulta para APIs modernas</p>
+        <div class="additional-content">
+            <div class="performance-card">
+                <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px; font-weight: 600;">
+                    <i class="fas fa-trophy"></i>
+                    Rendimiento por Área
+                </h3>
+                <div id="performanceList"></div>
+            </div>
+
+            <div class="chart-card">
+                <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px; font-weight: 600;">
+                    <i class="fas fa-chart-pie"></i>
+                    Distribución por Departamento
+                </h3>
+                <div class="chart-container">
+                    <canvas id="deptChart"></canvas>
                 </div>
             </div>
-        </div>4>WhatsApp</h4>
-                    <p>2+ billion usuarios</p>
+
+            <div class="chart-card">
+                <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px; font-weight: 600;">
+                    <i class="fas fa-chart-bar"></i>
+                    Salario por Departamento
+                </h3>
+                <div class="chart-container">
+                    <canvas id="salaryChart"></canvas>
                 </div>
-                <div class="producto-card">
-                    <i class="fas fa-vr-cardboard"></i>
-                    <h4>Quest VR</h4>
-                    <p>Líderes en realidad virtual</p>
+            </div>
+
+            <div class="chart-card">
+                <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px; font-weight: 600;">
+                    <i class="fas fa-chart-line"></i>
+                    Crecimiento de Empleados
+                </h3>
+                <div class="chart-container">
+                    <canvas id="employeeGrowthChart"></canvas>
                 </div>
-                <div class="producto-card">
-                    <i class="fas fa-cube"></i>
-                    <h4>Metaverse</h4>
-                    <p>Futuro de interacción social</p>
+            </div>
+
+            <div class="chart-card">
+                <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px; font-weight: 600;">
+                    <i class="fas fa-chart-area"></i>
+                    Comparación de Métricas
+                </h3>
+                <div class="chart-container">
+                    <canvas id="metricsChart"></canvas>
                 </div>
-                <div class="producto-card">
-                    <i class="fas fa-robot"></i>
-                    <h4>LLaMA AI</h4>
-                    <p>Open source LLM</p>
+            </div>
+
+            <div class="chart-card">
+                <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px; font-weight: 600;">
+                    <i class="fas fa-chart-doughnut"></i>
+                    Rendimiento Individual
+                </h3>
+                <div class="chart-container">
+                    <canvas id="performanceChart"></canvas>
                 </div>
+            </div>
+
+            <div class="task-card">
+                <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px; font-weight: 600;">
+                    <i class="fas fa-tasks"></i>
+                    Asignación de Tareas
+                </h3>
+                <button class="add-btn" onclick="openModal('task')" data-tooltip="Asignar nueva tarea" style="margin-bottom: 20px;">
+                    <i class="fas fa-plus"></i>
+                    Nueva Tarea
+                </button>
+                <div id="taskList"></div>
+            </div>
+
+            <div class="attendance-card">
+                <h3 id="attendanceTitle" style="margin-bottom: 10px; display: flex; align-items: center; gap: 10px; font-weight: 600;">
+                    <i class="fas fa-calendar-check"></i>
+                    Asistencia Hoy
+                </h3>
+                <div class="attendance-header">
+                    <input type="date" id="attendanceDate" class="date-selector" onchange="changeAttendanceDate(this.value)">
+                    <span id="presentCount" style="font-size: 12px; color: var(--text-secondary);"></span>
+                </div>
+                <div id="attendanceList"></div>
+            </div>
+
+            <div class="vacation-card">
+                <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px; font-weight: 600;">
+                    <i class="fas fa-plane"></i>
+                    Vacaciones Solicitadas
+                </h3>
+                <button class="add-btn" onclick="openModal('vacation')" data-tooltip="Solicitar vacaciones" style="margin-bottom: 20px;">
+                    <i class="fas fa-plus"></i>
+                    Solicitar Vacaciones
+                </button>
+                <div id="vacationList"></div>
+            </div>
+
+            <div class="notification-card">
+                <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px; font-weight: 600;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Notificaciones
+                </h3>
+                <div id="notificationList"></div>
             </div>
         </div>
+    </div>
 
-        <div class="seccion-extra">
-            <h3><i class="fas fa-building"></i> Campus y Oficinas Globales Meta</h3>
-            <div class="campus-info">
-                <div class="campus-card">
-                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 150'%3E%3Crect fill='%231877f2' width='200' height='150'/%3E%3Ctext x='50%25' y='50%25' fill='white' font-size='20' text-anchor='middle' dy='.3em'%3EMenlo Park%3C/text%3E%3C/svg%3E" alt="Menlo Park">
-                    <h4>Sede Central - Menlo Park</h4>
-                    <p><i class="fas fa-map-marker-alt"></i> California, Estados Unidos</p>
-                    <p>Campus principal con 15,000+ empleados. Centro neurálgico de innovación global.</p>
-                </div>
-                <div class="campus-card">
-                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 150'%3E%3Crect fill='%2328a745' width='200' height='150'/%3E%3Ctext x='50%25' y='50%25' fill='white' font-size='20' text-anchor='middle' dy='.3em'%3EFremont%3C/text%3E%3C/svg%3E" alt="Fremont">
-                    <h4>Centro Fremont</h4>
-                    <p><i class="fas fa-map-marker-alt"></i> California, Estados Unidos</p>
-                    <p>Centros de datos masivos e infraestructura cloud de última generación.</p>
-                </div>
-                <div class="campus-card">
-                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 150'%3E%3Crect fill='%23ffc107' width='200' height='150'/%3E%3Ctext x='50%25' y='50%25' fill='white' font-size='20' text-anchor='middle' dy='.3em'%3ELondres%3C/text%3E%3C/svg%3E" alt="Londres">
-                    <h4>Oficina Londres</h4>
-                    <p><i class="fas fa-map-marker-alt"></i> Reino Unido</p>
-                    <p>Hub europeo principal de ingeniería y desarrollo de productos.</p>
-                </div>
-                <div class="campus-card">
-                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 150'%3E%3Crect fill='%23dc3545' width='200' height='150'/%3E%3Ctext x='50%25' y='50%25' fill='white' font-size='20' text-anchor='middle' dy='.3em'%3ESingapur%3C/text%3E%3C/svg%3E" alt="Singapur">
-                    <h4>Hub Singapur</h4>
-                    <p><i class="fas fa-map-marker-alt"></i> Asia-Pacífico</p>
-                    <p>Centro estratégico de operaciones para toda la región APAC.</p>
-                </div>
-                <div class="campus-card">
-                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 150'%3E%3Crect fill='%23764ba2' width='200' height='150'/%3E%3Ctext x='50%25' y='50%25' fill='white' font-size='18' text-anchor='middle' dy='.3em'%3ESeattle%3C/text%3E%3C/svg%3E" alt="Seattle">
-                    <h4>Campus Seattle</h4>
-                    <p><i class="fas fa-map-marker-alt"></i> Washington, Estados Unidos</p>
-                    <p>Centro de investigación en IA y desarrollo de Reality Labs.</p>
-                </div>
-                <div class="campus-card">
-                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 150'%3E%3Crect fill='%2320c997' width='200' height='150'/%3E%3Ctext x='50%25' y='50%25' fill='white' font-size='20' text-anchor='middle' dy='.3em'%3EDublín%3C/text%3E%3C/svg%3E" alt="Dublín">
-                    <h4>Oficina Dublín</h4>
-                    <p><i class="fas fa-map-marker-alt"></i> Irlanda</p>
-                    <p>Operaciones internacionales y centro de soporte EMEA.</p>
-                </div>
-                <div class="campus-card">
-                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 150'%3E%3Crect fill='%23e83e8c' width='200' height='150'/%3E%3Ctext x='50%25' y='50%25' fill='white' font-size='18' text-anchor='middle' dy='.3em'%3ETel Aviv%3C/text%3E%3C/svg%3E" alt="Tel Aviv">
-                    <h4>Centro Tel Aviv</h4>
-                    <p><i class="fas fa-map-marker-alt"></i> Israel</p>
-                    <p>Hub de innovación en ciberseguridad y desarrollo móvil.</p>
-                </div>
-                <div class="campus-card">
-                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 150'%3E%3Crect fill='%236f42c1' width='200' height='150'/%3E%3Ctext x='50%25' y='50%25' fill='white' font-size='18' text-anchor='middle' dy='.3em'%3ESão Paulo%3C/text%3E%3C/svg%3E" alt="São Paulo">
-                    <h4>Oficina São Paulo</h4>
-                    <p><i class="fas fa-map-marker-alt"></i> Brasil</p>
-                    <p>Centro regional para América Latina y expansión de mercados.</p>
-                </div>
+    <div class="modal" id="employeeModal" role="dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Nuevo Empleado</h2>
+                <button class="close-btn" onclick="closeModal()" aria-label="Cerrar modal">
+                    <i class="fas fa-times"></i>
+                </button>
             </div>
+            <form id="employeeForm" onsubmit="addEmployee(event)">
+                <input type="hidden" id="editId">
+                <div class="form-group">
+                    <label for="empName">Nombre Completo</label>
+                    <input type="text" id="empName" required aria-required="true" oninput="validateInput(this, 'nameError')">
+                    <div class="error-message" id="nameError">El nombre es obligatorio</div>
+                </div>
+                <div class="form-group">
+                    <label for="empRole">Puesto</label>
+                    <input type="text" id="empRole" required aria-required="true" oninput="validateInput(this, 'roleError')">
+                    <div class="error-message" id="roleError">El puesto es obligatorio</div>
+                </div>
+                <div class="form-group">
+                    <label for="empDept">Departamento</label>
+                    <select id="empDept" required aria-required="true" oninput="validateInput(this, 'deptError')">
+                        <option value="">Seleccionar...</option>
+                        <option value="Ingeniería">Ingeniería</option>
+                        <option value="Marketing">Marketing</option>
+                        <option value="Ventas">Ventas</option>
+                        <option value="Recursos Humanos">Recursos Humanos</option>
+                        <option value="Finanzas">Finanzas</option>
+                        <option value="Producto">Producto</option>
+                    </select>
+                    <div class="error-message" id="deptError">Seleccione un departamento</div>
+                </div>
+                <div class="form-group">
+                    <label for="empSalary">Salario Mensual</label>
+                    <input type="number" id="empSalary" required min="1" aria-required="true" oninput="validateInput(this, 'salaryError')">
+                    <div class="error-message" id="salaryError">El salario debe ser un número positivo</div>
+                </div>
+                <div class="form-group">
+                    <label for="empStatus">Estado</label>
+                    <select id="empStatus" required aria-required="true">
+                        <option value="Activo">Activo</option>
+                        <option value="Inactivo">Inactivo</option>
+                        <option value="En Licencia">En Licencia</option>
+                    </select>
+                </div>
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-check"></i> <span id="submitText">Agregar Empleado</span>
+                </button>
+            </form>
         </div>
+    </div>
 
-        <div class="seccion-extra">
-            <h3><i class="fas fa-lightbulb"></i> Innovación y Cultura de Hackathons</h3>
-            <div class="info-card">
-                <i class="fas fa-code"></i>
-                <div class="info-card-content">
-                    <h3>Hackathons Internos</h3>
-                    <p>Meta realiza hackathons trimestrales de 24 horas donde equipos multidisciplinarios crean prototipos innovadores. Muchos productos exitosos como el botón "Like" y Facebook Chat nacieron en hackathons.</p>
-                </div>
+    <div class="modal" id="detailsModal" role="dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Detalles del Empleado</h2>
+                <button class="close-btn" onclick="closeModal()" aria-label="Cerrar modal">
+                    <i class="fas fa-times"></i>
+                </button>
             </div>
-            <div class="hackathon-stats">
-                <div class="stat-box">
-                    <i class="fas fa-calendar"></i>
-                    <h4>4 Hackathons/año</h4>
-                    <p>Eventos trimestrales de 24h</p>
-                </div>
-                <div class="stat-box">
-                    <i class="fas fa-users"></i>
-                    <h4>70% Participación</h4>
-                    <p>De todos los empleados tech</p>
-                </div>
-                <div class="stat-box">
-                    <i class="fas fa-rocket"></i>
-                    <h4>15+ Productos</h4>
-                    <p>Lanzados desde hackathons</p>
-                </div>
-            </div>
+            <div id="employeeDetails" class="employee-details"></div>
         </div>
+    </div>
 
-        <div class="seccion-extra">
-            <h3><i class="fas fa-handshake"></i> Programas de Mentoría y Crecimiento</h3>
-            <div class="mentoria-grid">
-                <div class="mentoria-card">
-                    <i class="fas fa-user-graduate"></i>
-                    <h4>Programa de Mentores</h4>
-                    <p>Cada nuevo empleado recibe un mentor senior durante su primer año para acelerar su integración y desarrollo profesional.</p>
-                    <span class="mentoria-badge">100% cobertura</span>
-                </div>
-                <div class="mentoria-card">
-                    <i class="fas fa-network-wired"></i>
-                    <h4>Networking Interno</h4>
-                    <p>Eventos mensuales de networking cross-funcional para construir relaciones y colaboración entre equipos.</p>
-                    <span class="mentoria-badge">50+ eventos/año</span>
-                </div>
-                <div class="mentoria-card">
-                    <i class="fas fa-chalkboard-teacher"></i>
-                    <h4>Tech Talks Semanales</h4>
-                    <p>Charlas técnicas impartidas por ingenieros senior sobre arquitecturas, mejores prácticas y tecnologías emergentes.</p>
-                    <span class="mentoria-badge">Todos los viernes</span>
-                </div>
-                <div class="mentoria-card">
-                    <i class="fas fa-exchange-alt"></i>
-                    <h4>Rotación de Equipos</h4>
-                    <p>Posibilidad de rotar entre equipos cada 18-24 meses para ampliar experiencia y encontrar el mejor fit.</p>
-                    <span class="mentoria-badge">Movilidad interna</span>
-                </div>
+    <div class="modal" id="confirmDeleteModal" role="dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Confirmar Eliminación</h2>
+                <button class="close-btn" onclick="closeModal()" aria-label="Cerrar modal">
+                    <i class="fas fa-times"></i>
+                </button>
             </div>
+            <p id="deleteMessage" style="margin-bottom: 20px; text-align: center; font-size: 16px;">¿Estás seguro de que deseas eliminar este empleado?</p>
+            <button class="submit-btn" onclick="confirmDelete()" style="background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);">Eliminar</button>
         </div>
+    </div>
 
-        <div class="seccion-extra">
-            <h3><i class="fas fa-chart-bar"></i> Métricas de Satisfacción y Engagement</h3>
-            <div class="metricas-engagement">
-                <div class="metrica-card">
-                    <div class="metrica-icon"><i class="fas fa-smile"></i></div>
-                    <div class="metrica-valor">4.2/5.0</div>
-                    <div class="metrica-titulo">Glassdoor Rating</div>
-                    <div class="metrica-descripcion">Calificación promedio de empleados</div>
-                </div>
-                <div class="metrica-card">
-                    <div class="metrica-icon"><i class="fas fa-heart"></i></div>
-                    <div class="metrica-valor">87%</div>
-                    <div class="metrica-titulo">Employee Engagement</div>
-                    <div class="metrica-descripcion">Nivel de compromiso laboral</div>
-                </div>
-                <div class="metrica-card">
-                    <div class="metrica-icon"><i class="fas fa-trophy"></i></div>
-                    <div class="metrica-valor">92%</div>
-                    <div class="metrica-titulo">Orgullo de Pertenencia</div>
-                    <div class="metrica-descripcion">Empleados orgullosos de trabajar en Meta</div>
-                </div>
-                <div class="metrica-card">
-                    <div class="metrica-icon"><i class="fas fa-thumbs-up"></i></div>
-                    <div class="metrica-valor">89%</div>
-                    <div class="metrica-titulo">Recomendarían Meta</div>
-                    <div class="metrica-descripcion">A amigos como lugar de trabajo</div>
-                </div>
-                <div class="metrica-card">
-                    <div class="metrica-icon"><i class="fas fa-clock"></i></div>
-                    <div class="metrica-valor">3.2 años</div>
-                    <div class="metrica-titulo">Permanencia Promedio</div>
-                    <div class="metrica-descripcion">Tiempo medio en la compañía</div>
-                </div>
-                <div class="metrica-card">
-                    <div class="metrica-icon"><i class="fas fa-star"></i></div>
-                    <div class="metrica-valor">95%</div>
-                    <div class="metrica-titulo">Aprueban al CEO</div>
-                    <div class="metrica-descripcion">Confianza en liderazgo ejecutivo</div>
-                </div>
+    <div class="modal" id="taskModal" role="dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Nueva Tarea</h2>
+                <button class="close-btn" onclick="closeModal()" aria-label="Cerrar modal">
+                    <i class="fas fa-times"></i>
+                </button>
             </div>
+            <form id="taskForm" onsubmit="addTask(event)">
+                <div class="form-group">
+                    <label for="taskEmployee">Asignar a</label>
+                    <select id="taskEmployee" required aria-required="true">
+                        <option value="">Seleccionar empleado...</option>
+                    </select>
+                    <div class="error-message" id="taskEmployeeError">Seleccione un empleado</div>
+                </div>
+                <div class="form-group">
+                    <label for="taskDescription">Descripción</label>
+                    <input type="text" id="taskDescription" required aria-required="true" oninput="validateInput(this, 'taskDescError')">
+                    <div class="error-message" id="taskDescError">La descripción es obligatoria</div>
+                </div>
+                <div class="form-group">
+                    <label for="taskDueDate">Fecha de entrega</label>
+                    <input type="date" id="taskDueDate" required aria-required="true" oninput="validateInput(this, 'taskDueError')">
+                    <div class="error-message" id="taskDueError">Seleccione una fecha</div>
+                </div>
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-check"></i> Asignar Tarea
+                </button>
+            </form>
         </div>
+    </div>
 
-        <div class="seccion-extra">
-            <h3><i class="fas fa-globe-americas"></i> Responsabilidad Social Corporativa</h3>
-            <div class="rsc-grid">
-                <div class="rsc-card">
-                    <i class="fas fa-leaf"></i>
-                    <h4>Net Zero Emissions 2030</h4>
-                    <p>Compromiso de carbono neutral en todas las operaciones globales para 2030, con energía 100% renovable.</p>
-                </div>
-                <div class="rsc-card">
-                    <i class="fas fa-water"></i>
-                    <h4>Conservación de Agua</h4>
-                    <p>Restaurar 100% del agua consumida en regiones con estrés hídrico para 2030.</p>
-                </div>
-                <div class="rsc-card">
-                    <i class="fas fa-hands-helping"></i>
-                    <h4>$1B en Pequeños Negocios</h4>
-                    <p>Invertido en capacitación y herramientas para pequeñas empresas en plataformas Meta.</p>
-                </div>
-                <div class="rsc-card">
-                    <i class="fas fa-graduation-cap"></i>
-                    <h4>Educación Digital</h4>
-                    <p>Programas gratuitos de formación digital para 10M de personas para 2025.</p>
-                </div>
+    <div class="modal" id="vacationModal" role="dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Solicitar Vacaciones</h2>
+                <button class="close-btn" onclick="closeModal()" aria-label="Cerrar modal">
+                    <i class="fas fa-times"></i>
+                </button>
             </div>
+            <form id="vacationForm" onsubmit="addVacation(event)">
+                <div class="form-group">
+                    <label for="vacEmployee">Empleado</label>
+                    <select id="vacEmployee" required aria-required="true">
+                        <option value="">Seleccionar empleado...</option>
+                    </select>
+                    <div class="error-message" id="vacEmployeeError">Seleccione un empleado</div>
+                </div>
+                <div class="form-group">
+                    <label for="vacStartDate">Fecha de Inicio</label>
+                    <input type="date" id="vacStartDate" required aria-required="true" oninput="validateInput(this, 'vacStartError')">
+                    <div class="error-message" id="vacStartError">Seleccione una fecha de inicio</div>
+                </div>
+                <div class="form-group">
+                    <label for="vacEndDate">Fecha de Fin</label>
+                    <input type="date" id="vacEndDate" required aria-required="true" oninput="validateInput(this, 'vacEndError')">
+                    <div class="error-message" id="vacEndError">Seleccione una fecha de fin</div>
+                </div>
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-check"></i> Solicitar Vacaciones
+                </button>
+            </form>
         </div>
-
-        <div class="seccion-extra">
-            <h3><i class="fas fa-clipboard-check"></i> Proceso de Reclutamiento Meta</h3>
-            <div class="timeline-reclutamiento">
-                <div class="timeline-reclutamiento-item">
-                    <div class="timeline-num">1</div>
-                    <h4>Aplicación Inicial</h4>
-                    <p>Revisión de CV y carta de presentación. Los reclutadores buscan impacto demostrable y alineación cultural.</p>
-                </div>
-                <div class="timeline-reclutamiento-item">
-                    <div class="timeline-num">2</div>
-                    <h4>Entrevista con Recruiter</h4>
-                    <p>Conversación de 30-45 minutos sobre experiencia, motivaciones y fit cultural con Meta.</p>
-                </div>
-                <div class="timeline-reclutamiento-item">
-                    <div class="timeline-num">3</div>
-                    <h4>Entrevista Técnica</h4>
-                    <p>1-2 rondas de coding, diseño de sistemas o resolución de problemas según el rol.</p>
-                </div>
-                <div class="timeline-reclutamiento-item">
-                    <div class="timeline-num">4</div>
-                    <h4>Onsite/Virtual Loop</h4>
-                    <p>4-5 entrevistas consecutivas: coding, arquitectura, behavioral y valores Meta.</p>
-                </div>
-                <div class="timeline-reclutamiento-item">
-                    <div class="timeline-num">5</div>
-                    <h4>Revisión de Hiring Committee</h4>
-                    <p>Panel senior revisa todas las evaluaciones para decisión final imparcial.</p>
-                </div>
-                <div class="timeline-reclutamiento-item">
-                    <div class="timeline-num">6</div>
-                    <h4>Oferta y Negociación</h4>
-                    <p>Paquete competitivo: salario base + equity + bonus + beneficios completos.</p>
-                </div>
-            </div>
-        </div>
-
-        <button onclick="exportarDatos()" style="background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);">
-            <i class="fas fa-download"></i> Exportar Reporte PDF
-        </button>
     </div>
 
     <script>
-        const posiciones = [
-            'Director de TI',
-            'Ingeniero de Software Senior',
-            'Analista de Datos',
-            'Especialista en Soporte Técnico',
-            'Desarrollador Frontend',
-            'Desarrollador Backend',
-            'Gerente de Producto'
+        let employees = JSON.parse(localStorage.getItem('employees')) || [
+            { id: 1, name: "Sarah Chen", role: "Ingeniera de Software Senior", dept: "Ingeniería", salary: 15000, status: "Activo", age: 34, hireDate: "2023-01-15", performance: 95, attendance: 98 },
+            { id: 2, name: "Michael Rodriguez", role: "Gerente de Producto", dept: "Producto", salary: 12000, status: "Activo", age: 38, hireDate: "2022-06-20", performance: 88, attendance: 95 },
+            { id: 3, name: "Emily Watson", role: "Diseñadora UX", dept: "Producto", salary: 10000, status: "Activo", age: 29, hireDate: "2024-03-10", performance: 90, attendance: 92 },
+            { id: 4, name: "David Kim", role: "Científico de Datos", dept: "Ingeniería", salary: 14000, status: "Activo", age: 32, hireDate: "2023-09-05", performance: 92, attendance: 97 },
+            { id: 5, name: "Jessica Taylor", role: "Directora de Marketing", dept: "Marketing", salary: 13000, status: "Activo", age: 41, hireDate: "2021-11-30", performance: 87, attendance: 89 },
+            { id: 6, name: "Robert Johnson", role: "Gerente de Ventas", dept: "Ventas", salary: 11000, status: "Activo", age: 37, hireDate: "2022-02-25", performance: 90, attendance: 94 },
+            { id: 7, name: "Amanda Lee", role: "Especialista en RRHH", dept: "Recursos Humanos", salary: 9000, status: "Activo", age: 30, hireDate: "2024-01-20", performance: 85, attendance: 96 },
+            { id: 8, name: "Chris Anderson", role: "Analista Financiero", dept: "Finanzas", salary: 10500, status: "Activo", age: 35, hireDate: "2023-04-12", performance: 89, attendance: 91 },
+            { id: 9, name: "Lisa Garcia", role: "Desarrolladora Junior", dept: "Ingeniería", salary: 8000, status: "En Licencia", age: 26, hireDate: "2024-08-01", performance: 82, attendance: 85 },
+            { id: 10, name: "Tom Wilson", role: "Representante de Ventas", dept: "Ventas", salary: 9500, status: "Inactivo", age: 42, hireDate: "2020-05-10", performance: 78, attendance: 70 },
+            { id: 11, name: "Anna Petrov", role: "Redactora de Contenidos", dept: "Marketing", salary: 8500, status: "Activo", age: 28, hireDate: "2024-02-15", performance: 91, attendance: 99 },
+            { id: 12, name: "James Patel", role: "Contador", dept: "Finanzas", salary: 11000, status: "Activo", age: 33, hireDate: "2023-07-20", performance: 86, attendance: 93 },
+            { id: 13, name: "Carlos Mendoza", role: "Ingeniero DevOps", dept: "Ingeniería", salary: 12500, status: "Activo", age: 31, hireDate: "2024-05-12", performance: 93, attendance: 97 },
+            { id: 14, name: "Maria Lopez", role: "Ejecutiva de Ventas", dept: "Ventas", salary: 9500, status: "Activo", age: 29, hireDate: "2023-11-08", performance: 89, attendance: 95 },
+            { id: 15, name: "Pedro Ruiz", role: "Gerente de RRHH", dept: "Recursos Humanos", salary: 11500, status: "Activo", age: 40, hireDate: "2022-03-22", performance: 88, attendance: 92 },
+            { id: 16, name: "Sofia Vargas", role: "Analista de Producto", dept: "Producto", salary: 10500, status: "Activo", age: 27, hireDate: "2024-09-01", performance: 84, attendance: 90 },
+            { id: 17, name: "Juan Herrera", role: "Diseñador Gráfico", dept: "Marketing", salary: 8500, status: "Activo", age: 35, hireDate: "2023-12-15", performance: 91, attendance: 96 },
+            { id: 18, name: "Laura Sanchez", role: "Asistente Financiera", dept: "Finanzas", salary: 7500, status: "Activo", age: 28, hireDate: "2024-04-20", performance: 87, attendance: 94 },
+            { id: 19, name: "Diego Morales", role: "Ingeniero QA", dept: "Ingeniería", salary: 11000, status: "En Licencia", age: 33, hireDate: "2022-10-10", performance: 89, attendance: 88 },
+            { id: 20, name: "Carmen Diaz", role: "Coordinadora de Ventas", dept: "Ventas", salary: 9800, status: "Activo", age: 36, hireDate: "2023-06-05", performance: 85, attendance: 93 }
         ];
 
-        let datosEvaluacion = {};
-        let graficos = {};
-        let intervaloActualizacion = null;
-        let isPaused = false;
-        let tendenciaHistorica = [];
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [
+            { id: 1, employee: "Sarah Chen", description: "Desarrollar nueva API para autenticación", dueDate: "2025-10-15", status: "Pendiente" },
+            { id: 2, employee: "Michael Rodriguez", description: "Revisar y actualizar roadmap del producto Q4", dueDate: "2025-10-20", status: "Pendiente" },
+            { id: 3, employee: "Emily Watson", description: "Diseñar wireframes para la nueva app móvil", dueDate: "2025-10-12", status: "Completada" },
+            { id: 4, employee: "David Kim", description: "Analizar datos de usuario para insights de mercado", dueDate: "2025-10-18", status: "Pendiente" },
+            { id: 5, employee: "Jessica Taylor", description: "Lanzar campaña de marketing en redes sociales", dueDate: "2025-10-25", status: "En Progreso" },
+            { id: 6, employee: "Carlos Mendoza", description: "Configurar pipeline CI/CD para el nuevo proyecto", dueDate: "2025-10-14", status: "Pendiente" },
+            { id: 7, employee: "Juan Herrera", description: "Crear banners para la campaña de fin de año", dueDate: "2025-10-22", status: "Pendiente" },
+            { id: 8, employee: "Laura Sanchez", description: "Preparar informe financiero mensual", dueDate: "2025-10-10", status: "En Progreso" }
+        ];
 
-        function getColorByValue(value) {
-            if (value <= 2) return 'bajo-color';
-            if (value <= 4) return 'medio-color';
-            return 'alto-color';
-        }
+        let activities = [
+            { icon: "fa-user-check", text: "Sarah Chen completó su onboarding exitosamente", time: "Hace 2h", bg: "#667eea" },
+            { icon: "fa-calendar-check", text: "Reunión de equipo programada para mañana", time: "Hace 4h", bg: "#f093fb" },
+            { icon: "fa-star", text: "Michael Rodriguez recibió reconocimiento por innovación", time: "Hace 6h", bg: "#43e97b" },
+            { icon: "fa-file-alt", text: "Nuevo reporte de desempeño disponible", time: "Hace 8h", bg: "#4facfe" },
+            { icon: "fa-tasks", text: "Nueva tarea asignada a Emily Watson", time: "Hace 1h", bg: "#ff6b9d" },
+            { icon: "fa-user-edit", text: "Actualización de perfil de Lisa Garcia", time: "Hace 3h", bg: "#ffd23f" },
+            { icon: "fa-plane", text: "Carlos Mendoza solicitó vacaciones para noviembre", time: "Hace 5h", bg: "#00b894" },
+            { icon: "fa-chart-bar", text: "Informe de rotación actualizado", time: "Hace 7h", bg: "#e17055" }
+        ];
 
-        function inicializarTabla() {
-            const tbody = document.querySelector('#tablaEvaluacion tbody');
-            tbody.innerHTML = '';
-            posiciones.forEach(posicion => {
-                const fila = document.createElement('tr');
-                const idPromedio = `promedio-${posicion.replace(/\s+/g, '').toLowerCase()}`;
-                fila.innerHTML = `
-                    <td>${posicion}</td>
-                    <td><input type="number" min="1" max="5" step="2" value="0" class="color-based" onchange="actualizarCeldaColor(this); actualizarPromedio('${posicion}')"></td>
-                    <td><input type="number" min="1" max="5" step="2" value="0" class="color-based" onchange="actualizarCeldaColor(this); actualizarPromedio('${posicion}')"></td>
-                    <td><input type="number" min="1" max="5" step="2" value="0" class="color-based" onchange="actualizarCeldaColor(this); actualizarPromedio('${posicion}')"></td>
-                    <td><input type="number" min="1" max="5" step="2" value="0" class="color-based" onchange="actualizarCeldaColor(this); actualizarPromedio('${posicion}')"></td>
-                    <td id="${idPromedio}" class="promedio-cell color-based">0.00</td>
-                `;
-                tbody.appendChild(fila);
-                datosEvaluacion[posicion] = { e01: 0, e02: 0, e03: 0, e04: 0, promedio: 0 };
+        let vacations = JSON.parse(localStorage.getItem('vacations')) || [
+            { id: 1, employee: "Carlos Mendoza", startDate: "2025-10-20", endDate: "2025-10-25", days: 5, status: "Pendiente" },
+            { id: 2, employee: "Maria Lopez", startDate: "2025-11-01", endDate: "2025-11-05", days: 4, status: "Aprobada" },
+            { id: 3, employee: "Pedro Ruiz", startDate: "2025-12-15", endDate: "2025-12-20", days: 5, status: "Pendiente" },
+            { id: 4, employee: "Sofia Vargas", startDate: "2025-10-28", endDate: "2025-11-01", days: 4, status: "Rechazada" },
+            { id: 5, employee: "Diego Morales", startDate: "2025-11-10", endDate: "2025-11-15", days: 5, status: "Aprobada" }
+        ];
+
+        let notifications = [
+            { id: 1, text: "Recordatorio: Reunión de equipo a las 10:00 AM", time: "Hace 10 min", unread: true, icon: "fa-calendar-alt", bg: "#4facfe" },
+            { id: 2, text: "Nuevo mensaje de Jessica Taylor en el chat de equipo", time: "Hace 1h", unread: true, icon: "fa-comment", bg: "#43e97b" },
+            { id: 3, text: "Actualización en el proyecto de marketing", time: "Hace 2h", unread: false, icon: "fa-file-alt", bg: "#f093fb" },
+            { id: 4, text: "Solicitud de vacaciones de Sofia Vargas pendiente", time: "Hace 3h", unread: true, icon: "fa-plane", bg: "#00b894" },
+            { id: 5, text: "Informe de rendimiento disponible", time: "Hace 4h", unread: false, icon: "fa-trophy", bg: "#ffd23f" }
+        ];
+
+        const departments = [
+            { name: "Ingeniería", performance: 92, productivity: 95, satisfaction: 90, efficiency: 88, color: "#667eea" },
+            { name: "Producto", performance: 88, productivity: 90, satisfaction: 85, efficiency: 87, color: "#f093fb" },
+            { name: "Marketing", performance: 85, productivity: 88, satisfaction: 82, efficiency: 84, color: "#43e97b" },
+            { name: "Ventas", performance: 90, productivity: 92, satisfaction: 87, efficiency: 89, color: "#4facfe" },
+            { name: "Recursos Humanos", performance: 87, productivity: 85, satisfaction: 88, efficiency: 86, color: "#f5576c" },
+            { name: "Finanzas", performance: 89, productivity: 90, satisfaction: 85, efficiency: 87, color: "#ff6b9d" }
+        ];
+
+        const employeeGrowthData = [
+            { year: "2021", count: 50 },
+            { year: "2022", count: 65 },
+            { year: "2023", count: 80 },
+            { year: "2024", count: 90 },
+            { year: "2025", count: employees.length }
+        ];
+
+        const performanceData = employees.slice(0, 6).map(emp => ({ label: emp.name, value: emp.performance }));
+
+        let attendanceData = employees.map(emp => {
+            const now = new Date();
+            const isPresent = Math.random() > 0.2;
+            const entryHour = Math.floor(Math.random() * 3) + 8; // 8-10 AM
+            const entryMin = Math.floor(Math.random() * 6) * 10; // 00,10,20,30,40,50
+            const exitHour = Math.floor(Math.random() * 3) + 17; // 17-19 (5-7 PM)
+            const exitMin = Math.floor(Math.random() * 6) * 10;
+            return {
+                name: emp.name,
+                entryTime: isPresent ? `${entryHour.toString().padStart(2,'0')}:${entryMin.toString().padStart(2,'0')}` : null,
+                exitTime: isPresent && now.getHours() >= 17 ? `${exitHour.toString().padStart(2,'0')}:${exitMin.toString().padStart(2,'0')}` : null,
+                status: isPresent ? 'Presente' : 'Ausente'
+            };
+        });
+
+        let currentAttendanceDate = new Date().toISOString().split('T')[0];
+
+        let sortColumn = 'name';
+        let sortDirection = 1;
+        let currentPage = 1;
+        const itemsPerPage = 5;
+        let deptChart, salaryChart, growthChart, metricsChart, performanceIndividualChart;
+
+        function getPeruDate() {
+            return new Date().toLocaleDateString('es-PE', { 
+                timeZone: 'America/Lima', 
+                day: '2-digit', 
+                month: '2-digit', 
+                year: 'numeric' 
             });
         }
 
-        function buscarPosicion() {
-            const input = document.getElementById('searchPosicion');
-            const filter = input.value.toUpperCase();
-            const tr = document.querySelectorAll('#tablaEvaluacion tr');
-            tr.forEach(row => {
-                const td = row.getElementsByTagName('td')[0];
-                if (td) {
-                    const txtValue = td.textContent || td.innerText;
-                    if (txtValue.toUpperCase().indexOf(filter) > -1) {
-                        row.style.display = '';
-                    } else {
-                        row.style.display = 'none';
+        function getPeruTime() {
+            return new Date().toLocaleTimeString('es-PE', { 
+                timeZone: 'America/Lima', 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+        }
+
+        function updateClock() {
+            document.getElementById('clock').textContent = getPeruTime();
+        }
+
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        function animateValue(id, start, end, duration, prefix = '', suffix = '') {
+            const obj = document.getElementById(id);
+            const range = end - start;
+            const increment = range / (duration / 16);
+            let current = start;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if ((increment > 0 && current >= end) || (increment < 0 && current <= end)) {
+                    current = end;
+                    clearInterval(timer);
+                }
+                obj.textContent = prefix + Math.round(current).toLocaleString() + suffix;
+            }, 16);
+        }
+
+        function updateStats() {
+            const totalSalary = employees.reduce((sum, emp) => sum + emp.salary, 0);
+            const avgPerf = employees.reduce((sum, emp) => sum + emp.performance, 0) / employees.length;
+            const presentCount = attendanceData.filter(a => a.status === 'Presente').length;
+            const avgAttendanceToday = (presentCount / employees.length) * 100;
+            const pendingTasksCount = tasks.filter(task => task.status === 'Pendiente').length;
+            const pendingVacations = vacations.filter(v => v.status === 'Pendiente').length;
+            const turnoverRate = Math.floor(Math.random() * (15 - 5 + 1)) + 5; // Simulado
+            
+            animateValue('totalEmployees', 0, employees.length, 1000);
+            animateValue('newHires', 0, 3, 1000);
+            animateValue('avgPerformance', 0, avgPerf, 1000, '', '%');
+            animateValue('payroll', 0, totalSalary, 1000, '$', '');
+            animateValue('avgAttendance', 0, avgAttendanceToday, 1000, '', '%');
+            animateValue('pendingTasks', 0, pendingTasksCount, 1000);
+            animateValue('vacations', 0, pendingVacations, 1000);
+            animateValue('turnover', 0, turnoverRate, 1000, '', '%');
+        }
+
+        function renderEmployees() {
+            const list = document.getElementById('employeesList');
+            const pagination = document.getElementById('pagination');
+            list.innerHTML = '';
+            pagination.innerHTML = '';
+            
+            const filteredEmployees = filterAndSortEmployees();
+            const totalPages = Math.ceil(filteredEmployees.length / itemsPerPage);
+            
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const paginatedEmployees = filteredEmployees.slice(startIndex, endIndex);
+            
+            paginatedEmployees.forEach((emp, index) => {
+                const row = document.createElement('tr');
+                row.className = 'employee-row';
+                row.style.animationDelay = `${(startIndex + index) * 0.1}s`;
+                row.onclick = (e) => {
+                    if (!e.target.closest('button')) openDetailsModal(emp.id);
+                };
+                
+                const avatarColors = ['#667eea', '#f093fb', '#43e97b', '#4facfe', '#f5576c', '#ff6b9d', '#ffd23f', '#4facfe', '#00b894', '#00cec9', '#e17055', '#fdcb6e'];
+                const avatarColor = avatarColors[(startIndex + index) % avatarColors.length];
+                
+                const statusClass = emp.status === 'Inactivo' ? 'status-inactive' : emp.status === 'En Licencia' ? 'status-leave' : '';
+                
+                row.innerHTML = `
+                    <td>
+                        <div style="display: flex; align-items: center;">
+                            <div class="employee-avatar" style="background: linear-gradient(135deg, ${avatarColor}, ${avatarColor}aa);">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            ${emp.name}
+                        </div>
+                    </td>
+                    <td>${emp.role}</td>
+                    <td>${emp.dept}</td>
+                    <td>$${emp.salary.toLocaleString()}</td>
+                    <td><span class="employee-status ${statusClass}">${emp.status}</span></td>
+                    <td>
+                        <button class="status-toggle" onclick="toggleStatus(${emp.id}, event)" data-tooltip="Cambiar estado">
+                            <i class="fas fa-sync"></i>
+                        </button>
+                        <button class="edit-btn" onclick="editEmployee(${emp.id}, event)" data-tooltip="Editar empleado">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="delete-btn" onclick="deleteEmployee(${emp.id}, event)" data-tooltip="Eliminar empleado">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                
+                list.appendChild(row);
+                setTimeout(() => row.classList.add('highlight'), 0);
+            });
+
+            // Render pagination
+            if (totalPages > 1) {
+                for (let i = 1; i <= totalPages; i++) {
+                    const btn = document.createElement('button');
+                    btn.className = `pagination-btn ${i === currentPage ? 'active' : ''}`;
+                    btn.textContent = i;
+                    btn.onclick = () => {
+                        currentPage = i;
+                        renderEmployees();
+                    };
+                    pagination.appendChild(btn);
+                }
+            }
+
+            updateCharts();
+            renderTaskEmployeeOptions();
+            renderAttendance();
+            renderVacations();
+            renderNotifications();
+        }
+
+        function filterAndSortEmployees() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const deptFilter = document.getElementById('deptFilter').value;
+            
+            let filtered = employees.filter(emp => {
+                const matchesSearch = emp.name.toLowerCase().includes(searchTerm) ||
+                    emp.role.toLowerCase().includes(searchTerm) ||
+                    emp.dept.toLowerCase().includes(searchTerm);
+                const matchesDept = !deptFilter || emp.dept === deptFilter;
+                return matchesSearch && matchesDept;
+            });
+
+            filtered.sort((a, b) => {
+                const aValue = a[sortColumn];
+                const bValue = b[sortColumn];
+                if (sortColumn === 'salary') {
+                    return (aValue - bValue) * sortDirection;
+                }
+                return aValue.localeCompare(bValue) * sortDirection;
+            });
+
+            return filtered;
+        }
+
+        function sortEmployees(column) {
+            if (sortColumn === column) {
+                sortDirection *= -1;
+            } else {
+                sortColumn = column;
+                sortDirection = 1;
+            }
+
+            const headers = document.querySelectorAll('.employee-table th');
+            headers.forEach(header => {
+                header.setAttribute('aria-sort', 'none');
+                const icon = header.querySelector('i');
+                if (icon) icon.className = 'fas fa-sort';
+            });
+
+            const activeHeader = document.querySelector(`th[onclick="sortEmployees('${column}')"]`);
+            activeHeader.setAttribute('aria-sort', sortDirection === 1 ? 'ascending' : 'descending');
+            const icon = activeHeader.querySelector('i');
+            if (icon) icon.className = sortDirection === 1 ? 'fas fa-sort-up' : 'fas fa-sort-down';
+
+            currentPage = 1;
+            renderEmployees();
+        }
+
+        function toggleStatus(id, event) {
+            event.stopPropagation();
+            const employee = employees.find(emp => emp.id === id);
+            if (!employee) return;
+
+            const statuses = ['Activo', 'Inactivo', 'En Licencia'];
+            const currentIndex = statuses.indexOf(employee.status);
+            employee.status = statuses[(currentIndex + 1) % statuses.length];
+            localStorage.setItem('employees', JSON.stringify(employees));
+
+            const newActivity = {
+                icon: 'fa-sync',
+                text: `${employee.name} cambió a estado ${employee.status}`,
+                time: 'Justo ahora',
+                bg: '#ff6b9d'
+            };
+            activities.unshift(newActivity);
+            if (activities.length > 8) activities.pop();
+            renderActivities();
+            renderEmployees();
+        }
+
+        function editEmployee(id, event) {
+            event.stopPropagation();
+            const employee = employees.find(emp => emp.id === id);
+            if (!employee) return;
+
+            document.getElementById('editId').value = id;
+            document.getElementById('modalTitle').textContent = 'Editar Empleado';
+            document.getElementById('submitText').textContent = 'Actualizar Empleado';
+            document.getElementById('empName').value = employee.name;
+            document.getElementById('empRole').value = employee.role;
+            document.getElementById('empDept').value = employee.dept;
+            document.getElementById('empSalary').value = employee.salary;
+            document.getElementById('empStatus').value = employee.status;
+            openModal('employee');
+        }
+
+        function deleteEmployee(id, event) {
+            event.stopPropagation();
+            const empName = employees.find(emp => emp.id === id).name;
+            document.getElementById('deleteMessage').textContent = `¿Estás seguro de que deseas eliminar a ${empName}?`;
+            window.deleteId = id;
+            document.getElementById('confirmDeleteModal').style.display = 'flex';
+        }
+
+        function confirmDelete() {
+            const id = window.deleteId;
+            const empName = employees.find(emp => emp.id === id).name;
+            employees = employees.filter(emp => emp.id !== id);
+            localStorage.setItem('employees', JSON.stringify(employees));
+            const newActivity = {
+                icon: 'fa-user-times',
+                text: `${empName} fue eliminado del sistema`,
+                time: 'Justo ahora',
+                bg: '#f44336'
+            };
+            activities.unshift(newActivity);
+            if (activities.length > 8) activities.pop();
+            renderActivities();
+            renderEmployees();
+            closeModal();
+        }
+
+        function renderActivities() {
+            const list = document.getElementById('activityList');
+            list.innerHTML = '';
+            
+            activities.slice(0, 8).forEach(activity => {
+                const item = document.createElement('div');
+                item.className = 'activity-item';
+                item.innerHTML = `
+                    <div class="activity-icon" style="background: ${activity.bg};">
+                        <i class="fas ${activity.icon}"></i>
+                    </div>
+                    <div class="activity-text">${activity.text}</div>
+                    <div class="activity-time">${activity.time}</div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function renderPerformance() {
+            const list = document.getElementById('performanceList');
+            list.innerHTML = '';
+            
+            departments.forEach(dept => {
+                const item = document.createElement('div');
+                item.className = 'performance-bar';
+                item.innerHTML = `
+                    <div class="performance-label">
+                        <span>${dept.name}</span>
+                        <span>${dept.performance}%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${dept.performance}%; background: ${dept.color};"></div>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function renderTasks() {
+            const list = document.getElementById('taskList');
+            list.innerHTML = '';
+            
+            tasks.slice(0, 5).forEach(task => {
+                const item = document.createElement('div');
+                item.className = 'task-item';
+                item.innerHTML = `
+                    <div class="task-icon" style="background: #4facfe;">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <div class="activity-text">${task.description} (Asignado a ${task.employee}, Fecha: ${task.dueDate})</div>
+                    <div class="activity-time">${task.status}</div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function renderAttendance() {
+            const presentCount = attendanceData.filter(a => a.status === 'Presente').length;
+            document.getElementById('presentCount').textContent = `${presentCount} de ${employees.length} presentes`;
+            document.getElementById('attendanceTitle').innerHTML = `<i class="fas fa-calendar-check"></i> Asistencia Hoy (${getPeruDate()})`;
+            document.getElementById('attendanceDate').value = currentAttendanceDate;
+            const list = document.getElementById('attendanceList');
+            list.innerHTML = `
+                <table class="attendance-table">
+                    <thead>
+                        <tr>
+                            <th>Empleado</th>
+                            <th>Hora Entrada</th>
+                            <th>Hora Salida</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${attendanceData.slice(0, 10).map(att => `
+                            <tr>
+                                <td>${att.name}</td>
+                                <td>${att.entryTime || '-'}</td>
+                                <td>${att.exitTime || '-'}</td>
+                                <td class="attendance-${att.status.toLowerCase()}">${att.status}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function changeAttendanceDate(date) {
+            currentAttendanceDate = date;
+            // Simulate data change for selected date
+            attendanceData = employees.map(emp => {
+                const isPresent = Math.random() > 0.15; // Slightly different probability
+                const entryHour = Math.floor(Math.random() * 3) + 8;
+                const entryMin = Math.floor(Math.random() * 6) * 10;
+                const exitHour = Math.floor(Math.random() * 3) + 17;
+                const exitMin = Math.floor(Math.random() * 6) * 10;
+                return {
+                    name: emp.name,
+                    entryTime: isPresent ? `${entryHour.toString().padStart(2,'0')}:${entryMin.toString().padStart(2,'0')}` : null,
+                    exitTime: isPresent ? `${exitHour.toString().padStart(2,'0')}:${exitMin.toString().padStart(2,'0')}` : null,
+                    status: isPresent ? 'Presente' : 'Ausente'
+                };
+            });
+            updateStats();
+            renderAttendance();
+        }
+
+        function renderVacations() {
+            const list = document.getElementById('vacationList');
+            list.innerHTML = '';
+            
+            vacations.forEach(vac => {
+                const item = document.createElement('div');
+                item.className = 'vacation-item';
+                item.innerHTML = `
+                    <span>${vac.employee} (${vac.startDate} - ${vac.endDate})</span>
+                    <span style="color: ${vac.status === 'Aprobada' ? '#4caf50' : vac.status === 'Rechazada' ? '#f44336' : '#ff9800'}; font-weight: bold;">${vac.status} (${vac.days} días)</span>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function renderNotifications() {
+            const list = document.getElementById('notificationList');
+            list.innerHTML = '';
+            
+            notifications.forEach(notif => {
+                const item = document.createElement('div');
+                item.className = `notification-item ${notif.unread ? 'unread' : ''}`;
+                item.onclick = () => markAsRead(notif.id);
+                item.innerHTML = `
+                    <div class="notification-icon" style="background: ${notif.bg};">
+                        <i class="fas ${notif.icon}"></i>
+                    </div>
+                    <div class="notification-text">${notif.text}</div>
+                    <div class="notification-time">${notif.time}</div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function markAsRead(id) {
+            const notif = notifications.find(n => n.id === id);
+            if (notif && notif.unread) {
+                notif.unread = false;
+                renderNotifications();
+            }
+        }
+
+        function addVacation(event) {
+            event.preventDefault();
+            const submitBtn = event.target.querySelector('.submit-btn');
+            submitBtn.classList.add('loading');
+
+            setTimeout(() => {
+                let isValid = true;
+                const employee = document.getElementById('vacEmployee');
+                const startDate = document.getElementById('vacStartDate');
+                const endDate = document.getElementById('vacEndDate');
+
+                document.querySelectorAll('.error-message').forEach(el => el.style.display = 'none');
+                document.querySelectorAll('.form-group input, .form-group select').forEach(el => el.classList.remove('error'));
+
+                if (!employee.value) {
+                    employee.classList.add('error');
+                    document.getElementById('vacEmployeeError').style.display = 'block';
+                    isValid = false;
+                }
+                if (!startDate.value) {
+                    startDate.classList.add('error');
+                    document.getElementById('vacStartError').style.display = 'block';
+                    isValid = false;
+                }
+                if (!endDate.value) {
+                    endDate.classList.add('error');
+                    document.getElementById('vacEndError').style.display = 'block';
+                    isValid = false;
+                }
+                if (startDate.value && endDate.value && new Date(startDate.value) > new Date(endDate.value)) {
+                    isValid = false;
+                    alert('La fecha de inicio no puede ser posterior a la fecha de fin');
+                }
+
+                if (!isValid) {
+                    submitBtn.classList.remove('loading');
+                    return;
+                }
+
+                const days = Math.ceil((new Date(endDate.value) - new Date(startDate.value)) / (1000 * 60 * 60 * 24)) + 1;
+                const newVacation = {
+                    id: vacations.length ? Math.max(...vacations.map(v => v.id)) + 1 : 1,
+                    employee: employee.value,
+                    startDate: startDate.value,
+                    endDate: endDate.value,
+                    days: days,
+                    status: 'Pendiente'
+                };
+                
+                vacations.push(newVacation);
+                localStorage.setItem('vacations', JSON.stringify(vacations));
+                
+                const newActivity = {
+                    icon: 'fa-plane',
+                    text: `Nueva solicitud de vacaciones de ${newVacation.employee}`,
+                    time: 'Justo ahora',
+                    bg: '#00b894'
+                };
+                activities.unshift(newActivity);
+                if (activities.length > 8) activities.pop();
+
+                const newNotification = {
+                    id: notifications.length ? Math.max(...notifications.map(n => n.id)) + 1 : 1,
+                    text: `Solicitud de vacaciones de ${newVacation.employee} pendiente de aprobación`,
+                    time: 'Justo ahora',
+                    unread: true,
+                    icon: 'fa-plane',
+                    bg: '#00b894'
+                };
+                notifications.unshift(newNotification);
+
+                renderVacations();
+                renderActivities();
+                renderNotifications();
+                updateStats();
+                closeModal();
+                submitBtn.classList.remove('loading');
+            }, 1000);
+        }
+
+        function renderTaskEmployeeOptions() {
+            const select = document.getElementById('taskEmployee');
+            select.innerHTML = '<option value="">Seleccionar empleado...</option>';
+            employees.forEach(emp => {
+                const option = document.createElement('option');
+                option.value = emp.name;
+                option.textContent = emp.name;
+                select.appendChild(option);
+            });
+        }
+
+        function renderVacationEmployeeOptions() {
+            const select = document.getElementById('vacEmployee');
+            select.innerHTML = '<option value="">Seleccionar empleado...</option>';
+            employees.forEach(emp => {
+                const option = document.createElement('option');
+                option.value = emp.name;
+                option.textContent = emp.name;
+                select.appendChild(option);
+            });
+        }
+
+        function openModal(type) {
+            if (type === 'employee') {
+                document.getElementById('employeeModal').style.display = 'flex';
+                document.getElementById('editId').value = '';
+                document.getElementById('modalTitle').textContent = 'Nuevo Empleado';
+                document.getElementById('submitText').textContent = 'Agregar Empleado';
+                document.getElementById('empName').focus();
+            } else if (type === 'task') {
+                document.getElementById('taskModal').style.display = 'flex';
+                renderTaskEmployeeOptions();
+                document.getElementById('taskEmployee').focus();
+            } else if (type === 'vacation') {
+                document.getElementById('vacationModal').style.display = 'flex';
+                renderVacationEmployeeOptions();
+                document.getElementById('vacEmployee').focus();
+            }
+        }
+
+        function updateCharts() {
+            const deptCounts = {};
+            const salarySums = {};
+            departments.forEach(dept => {
+                deptCounts[dept.name] = 0;
+                salarySums[dept.name] = 0;
+            });
+
+            employees.forEach(emp => {
+                if (deptCounts[emp.dept] !== undefined) {
+                    deptCounts[emp.dept]++;
+                    salarySums[emp.dept] += emp.salary;
+                }
+            });
+
+            const deptLabels = Object.keys(deptCounts);
+            const deptData = Object.values(deptCounts);
+            const salaryData = Object.values(salarySums);
+            const colors = departments.map(dept => dept.color);
+
+            if (deptChart) deptChart.destroy();
+            deptChart = new Chart(document.getElementById('deptChart'), {
+                type: 'pie',
+                data: {
+                    labels: deptLabels,
+                    datasets: [{
+                        data: deptData,
+                        backgroundColor: colors,
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: 'var(--text-primary)' }
+                        }
+                    },
+                    animation: {
+                        duration: 1500,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+
+            if (salaryChart) salaryChart.destroy();
+            salaryChart = new Chart(document.getElementById('salaryChart'), {
+                type: 'bar',
+                data: {
+                    labels: deptLabels,
+                    datasets: [{
+                        label: 'Salario Total ($)',
+                        data: salaryData,
+                        backgroundColor: colors,
+                        borderColor: '#fff',
+                        borderWidth: 1,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { color: 'var(--text-primary)' },
+                            grid: { color: 'rgba(255,255,255,0.1)' }
+                        },
+                        x: {
+                            ticks: { color: 'var(--text-primary)' },
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: { color: 'var(--text-primary)' }
+                        }
+                    },
+                    animation: {
+                        duration: 1500,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+
+            if (growthChart) growthChart.destroy();
+            growthChart = new Chart(document.getElementById('employeeGrowthChart'), {
+                type: 'line',
+                data: {
+                    labels: employeeGrowthData.map(d => d.year),
+                    datasets: [{
+                        label: 'Número de Empleados',
+                        data: employeeGrowthData.map(d => d.count),
+                        borderColor: '#4facfe',
+                        backgroundColor: 'rgba(79, 172, 254, 0.2)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 3,
+                        pointBackgroundColor: '#4facfe',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { color: 'var(--text-primary)' },
+                            grid: { color: 'rgba(255,255,255,0.1)' }
+                        },
+                        x: {
+                            ticks: { color: 'var(--text-primary)' },
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: { color: 'var(--text-primary)' }
+                        }
+                    },
+                    animation: {
+                        duration: 1500,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+
+            if (metricsChart) metricsChart.destroy();
+            metricsChart = new Chart(document.getElementById('metricsChart'), {
+                type: 'radar',
+                data: {
+                    labels: ['Productividad', 'Satisfacción', 'Eficiencia'],
+                    datasets: departments.map(dept => ({
+                        label: dept.name,
+                        data: [dept.productivity, dept.satisfaction, dept.efficiency],
+                        backgroundColor: dept.color + '33',
+                        borderColor: dept.color,
+                        borderWidth: 2,
+                        pointBackgroundColor: dept.color,
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    }))
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        r: {
+                            ticks: { color: 'var(--text-primary)' },
+                            grid: { color: 'rgba(255,255,255,0.1)' },
+                            pointLabels: { color: 'var(--text-primary)' }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: 'var(--text-primary)' }
+                        }
+                    },
+                    animation: {
+                        duration: 1500,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+
+            if (performanceIndividualChart) performanceIndividualChart.destroy();
+            performanceIndividualChart = new Chart(document.getElementById('performanceChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: performanceData.map(d => d.label),
+                    datasets: [{
+                        data: performanceData.map(d => d.value),
+                        backgroundColor: colors.slice(0, performanceData.length),
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: 'var(--text-primary)' }
+                        }
+                    },
+                    animation: {
+                        duration: 1500,
+                        easing: 'easeOutQuart'
                     }
                 }
             });
         }
 
-        function actualizarCeldaColor(input) {
-            const value = parseFloat(input.value) || 0;
-            input.className = `color-based ${getColorByValue(value)}`;
+        function openDetailsModal(id) {
+            const employee = employees.find(emp => emp.id === id);
+            if (!employee) return;
+
+            const detailsDiv = document.getElementById('employeeDetails');
+            detailsDiv.innerHTML = `
+                <p><strong>Nombre:</strong> ${employee.name}</p>
+                <p><strong>Puesto:</strong> ${employee.role}</p>
+                <p><strong>Departamento:</strong> ${employee.dept}</p>
+                <p><strong>Salario:</strong> $${employee.salary.toLocaleString()}</p>
+                <p><strong>Estado:</strong> ${employee.status}</p>
+                <p><strong>Edad:</strong> ${employee.age}</p>
+                <p><strong>Fecha de contratación:</strong> ${employee.hireDate}</p>
+                <p><strong>Rendimiento:</strong> ${employee.performance}%</p>
+                <p><strong>Asistencia:</strong> ${employee.attendance}%</p>
+            `;
+            document.getElementById('detailsModal').style.display = 'flex';
         }
 
-        function generarDatos() {
-            const valores = [1, 3, 5];
-            posiciones.forEach((posicion, index) => {
-                const e01 = valores[Math.floor(Math.random() * valores.length)];
-                const e02 = valores[Math.floor(Math.random() * valores.length)];
-                const e03 = valores[Math.floor(Math.random() * valores.length)];
-                const e04 = valores[Math.floor(Math.random() * valores.length)];
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(modal => modal.style.display = 'none');
+            document.getElementById('employeeForm')?.reset();
+            document.getElementById('taskForm')?.reset();
+            document.querySelectorAll('.error-message').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.form-group input, .form-group select').forEach(el => el.classList.remove('error'));
+        }
+
+        function validateInput(input, errorId) {
+            const errorEl = document.getElementById(errorId);
+            if (!input.value.trim()) {
+                input.classList.add('error');
+                errorEl.style.display = 'block';
+            } else {
+                input.classList.remove('error');
+                errorEl.style.display = 'none';
+            }
+            if (input.type === 'number' && input.value <= 0) {
+                input.classList.add('error');
+                errorEl.style.display = 'block';
+            }
+        }
+
+        function addEmployee(event) {
+            event.preventDefault();
+            const submitBtn = event.target.querySelector('.submit-btn');
+            submitBtn.classList.add('loading');
+            
+            setTimeout(() => {
+                let isValid = true;
+                const name = document.getElementById('empName');
+                const role = document.getElementById('empRole');
+                const dept = document.getElementById('empDept');
+                const salary = document.getElementById('empSalary');
+                const status = document.getElementById('empStatus');
+                const editId = document.getElementById('editId').value;
+
+                document.querySelectorAll('.error-message').forEach(el => el.style.display = 'none');
+                document.querySelectorAll('.form-group input, .form-group select').forEach(el => el.classList.remove('error'));
+
+                if (!name.value.trim()) {
+                    name.classList.add('error');
+                    document.getElementById('nameError').style.display = 'block';
+                    isValid = false;
+                }
+                if (!role.value.trim()) {
+                    role.classList.add('error');
+                    document.getElementById('roleError').style.display = 'block';
+                    isValid = false;
+                }
+                if (!dept.value) {
+                    dept.classList.add('error');
+                    document.getElementById('deptError').style.display = 'block';
+                    isValid = false;
+                }
+                if (!salary.value || parseInt(salary.value) <= 0) {
+                    salary.classList.add('error');
+                    document.getElementById('salaryError').style.display = 'block';
+                    isValid = false;
+                }
+
+                if (!isValid) {
+                    submitBtn.classList.remove('loading');
+                    return;
+                }
+
+                const employeeData = {
+                    name: name.value.trim(),
+                    role: role.value.trim(),
+                    dept: dept.value,
+                    salary: parseInt(salary.value),
+                    status: status.value,
+                    age: Math.floor(Math.random() * (50 - 25 + 1)) + 25,
+                    hireDate: new Date().toISOString().split('T')[0],
+                    performance: Math.floor(Math.random() * (100 - 70 + 1)) + 70,
+                    attendance: Math.floor(Math.random() * (100 - 80 + 1)) + 80
+                };
+
+                if (editId) {
+                    const index = employees.findIndex(e => e.id == editId);
+                    employees[index] = { ...employees[index], ...employeeData };
+                    const newActivity = {
+                        icon: 'fa-user-edit',
+                        text: `Perfil de ${employeeData.name} fue actualizado`,
+                        time: 'Justo ahora',
+                        bg: '#ffd23f'
+                    };
+                    activities.unshift(newActivity);
+                } else {
+                    employeeData.id = employees.length ? Math.max(...employees.map(e => e.id)) + 1 : 1;
+                    employees.push(employeeData);
+                    const newActivity = {
+                        icon: 'fa-user-plus',
+                        text: `${employeeData.name} se unió al equipo`,
+                        time: 'Justo ahora',
+                        bg: '#43e97b'
+                    };
+                    activities.unshift(newActivity);
+                    employeeGrowthData[employeeGrowthData.length - 1].count = employees.length;
+                }
                 
-                const inputs = document.querySelectorAll(`#tablaEvaluacion tbody tr:nth-child(${index + 1}) input`);
-                inputs[0].value = e01; actualizarCeldaColor(inputs[0]);
-                inputs[1].value = e02; actualizarCeldaColor(inputs[1]);
-                inputs[2].value = e03; actualizarCeldaColor(inputs[2]);
-                inputs[3].value = e04; actualizarCeldaColor(inputs[3]);
+                if (activities.length > 8) activities.pop();
+                localStorage.setItem('employees', JSON.stringify(employees));
 
-                const promedio = (e01 + e02 + e03 + e04) / 4;
-                datosEvaluacion[posicion] = { e01, e02, e03, e04, promedio };
-                const idProm = `promedio-${posicion.replace(/\s+/g, '').toLowerCase()}`;
-                document.getElementById(idProm).textContent = promedio.toFixed(2);
-                document.getElementById(idProm).className = `promedio-cell color-based ${getColorByValue(promedio)}`;
-            });
-            calcularPromediosGlobales();
-            actualizarKPIs();
-            document.getElementById('gridCharts').style.display = 'grid';
-            document.getElementById('analisis').style.display = 'block';
-            document.getElementById('kpi-grid').style.display = 'grid';
+                renderEmployees();
+                renderActivities();
+                updateStats();
+                closeModal();
+                submitBtn.classList.remove('loading');
+            }, 1000);
         }
 
-        function actualizarKPIs() {
-            const bajoCount = posiciones.filter(p => datosEvaluacion[p].promedio <= 2).length;
-            const altoCount = posiciones.filter(p => datosEvaluacion[p].promedio > 4).length;
-            const promGlobal = parseFloat(datosEvaluacion.global ? datosEvaluacion.global.promedio : 0);
-            const satisfaccion = (promGlobal / 5 * 100).toFixed(0);
-            const rotacion = (5 - (altoCount * 0.5)).toFixed(1);
-            const productividad = (80 + (promGlobal * 2.5)).toFixed(0);
-            document.getElementById('kpi-promedio').textContent = promGlobal.toFixed(2);
-            document.getElementById('kpi-alto').textContent = altoCount;
-            document.getElementById('kpi-bajo').textContent = bajoCount;
-            document.getElementById('kpi-satisfaccion').textContent = `${satisfaccion}%`;
-            document.getElementById('kpi-rotacion').textContent = `${rotacion}%`;
-            document.getElementById('kpi-productividad').textContent = `${productividad}%`;
+        function addTask(event) {
+            event.preventDefault();
+            const submitBtn = event.target.querySelector('.submit-btn');
+            submitBtn.classList.add('loading');
+
+            setTimeout(() => {
+                let isValid = true;
+                const employee = document.getElementById('taskEmployee');
+                const description = document.getElementById('taskDescription');
+                const dueDate = document.getElementById('taskDueDate');
+
+                document.querySelectorAll('.error-message').forEach(el => el.style.display = 'none');
+                document.querySelectorAll('.form-group input, .form-group select').forEach(el => el.classList.remove('error'));
+
+                if (!employee.value) {
+                    employee.classList.add('error');
+                    document.getElementById('taskEmployeeError').style.display = 'block';
+                    isValid = false;
+                }
+                if (!description.value.trim()) {
+                    description.classList.add('error');
+                    document.getElementById('taskDescError').style.display = 'block';
+                    isValid = false;
+                }
+                if (!dueDate.value) {
+                    dueDate.classList.add('error');
+                    document.getElementById('taskDueError').style.display = 'block';
+                    isValid = false;
+                }
+
+                if (!isValid) {
+                    submitBtn.classList.remove('loading');
+                    return;
+                }
+
+                const newTask = {
+                    id: tasks.length ? Math.max(...tasks.map(t => t.id)) + 1 : 1,
+                    employee: employee.value,
+                    description: description.value.trim(),
+                    dueDate: dueDate.value,
+                    status: 'Pendiente'
+                };
+                
+                tasks.push(newTask);
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+                
+                const newActivity = {
+                    icon: 'fa-tasks',
+                    text: `Nueva tarea asignada a ${newTask.employee}: ${newTask.description}`,
+                    time: 'Justo ahora',
+                    bg: '#4facfe'
+                };
+                activities.unshift(newActivity);
+                if (activities.length > 8) activities.pop();
+
+                const newNotification = {
+                    id: notifications.length ? Math.max(...notifications.map(n => n.id)) + 1 : 1,
+                    text: `Nueva tarea asignada: ${newTask.description}`,
+                    time: 'Justo ahora',
+                    unread: true,
+                    icon: 'fa-tasks',
+                    bg: '#4facfe'
+                };
+                notifications.unshift(newNotification);
+
+                renderTasks();
+                renderActivities();
+                renderNotifications();
+                updateStats();
+                closeModal();
+                submitBtn.classList.remove('loading');
+            }, 1000);
         }
 
-        function actualizarPromedio(posicion) {
-            const rowIndex = posiciones.indexOf(posicion);
-            const inputs = document.querySelectorAll(`#tablaEvaluacion tbody tr:nth-child(${rowIndex + 1}) input`);
-            const e01 = parseFloat(inputs[0].value) || 0;
-            const e02 = parseFloat(inputs[1].value) || 0;
-            const e03 = parseFloat(inputs[2].value) || 0;
-            const e04 = parseFloat(inputs[3].value) || 0;
-            const promedio = (e01 + e02 + e03 + e04) / 4;
-            datosEvaluacion[posicion] = { e01, e02, e03, e04, promedio };
-            const idProm = `promedio-${posicion.replace(/\s+/g, '').toLowerCase()}`;
-            document.getElementById(idProm).textContent = promedio.toFixed(2);
-            document.getElementById(idProm).className = `promedio-cell color-based ${getColorByValue(promedio)}`;
-            calcularPromediosGlobales();
+        function filterEmployees() {
+            currentPage = 1;
+            renderEmployees();
         }
 
-        function calcularPromediosGlobales() {
-            let totalE01 = 0, totalE02 = 0, totalE03 = 0, totalE04 = 0;
-            posiciones.forEach(posicion => {
-                totalE01 += datosEvaluacion[posicion].e01;
-                totalE02 += datosEvaluacion[posicion].e02;
-                totalE03 += datosEvaluacion[posicion].e03;
-                totalE04 += datosEvaluacion[posicion].e04;
-            });
-            const numPos = posiciones.length;
-            datosEvaluacion.global = {
-                e01: (totalE01 / numPos).toFixed(2),
-                e02: (totalE02 / numPos).toFixed(2),
-                e03: (totalE03 / numPos).toFixed(2),
-                e04: (totalE04 / numPos).toFixed(2),
-                promedio: ((totalE01 + totalE02 + totalE03 + totalE04) / (numPos * 4)).toFixed(2)
-            };
+        function downloadCSV() {
+            const headers = ['ID', 'Nombre', 'Puesto', 'Departamento', 'Salario', 'Estado', 'Edad', 'Fecha de Contratación', 'Rendimiento', 'Asistencia'];
+            const rows = employees.map(emp => [
+                emp.id,
+                `"${emp.name}"`,
+                `"${emp.role}"`,
+                `"${emp.dept}"`,
+                emp.salary,
+                `"${emp.status}"`,
+                emp.age,
+                `"${emp.hireDate}"`,
+                emp.performance,
+                emp.attendance
+            ]);
             
-            tendenciaHistorica.push(parseFloat(datosEvaluacion.global.promedio));
-            if (tendenciaHistorica.length > 10) {
-                tendenciaHistorica.shift();
-            }
-            
-            actualizarGraficos();
-            mostrarAnalisis();
-            actualizarKPIs();
+            const csvContent = [
+                headers.join(','),
+                ...rows.map(row => row.join(','))
+            ].join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'empleados.csv';
+            link.click();
+            URL.revokeObjectURL(link.href);
         }
 
-        function mostrarAnalisis() {
-            const texto = document.getElementById('textoAnalisis');
-            if (datosEvaluacion.global) {
-                const promGlobal = parseFloat(datosEvaluacion.global.promedio);
-                let nivel = 'Bajo';
-                if (promGlobal >= 3) nivel = 'Medio';
-                if (promGlobal >= 4) nivel = 'Alto';
-                texto.innerHTML = `
-                    El promedio general del equipo en Meta es de <strong>${promGlobal}</strong>. Nivel: <strong>${nivel}</strong>.<br>
-                    Promedios por criterio: Liderazgo (E01): <strong>${datosEvaluacion.global.e01}</strong>, Innovación (E02): <strong>${datosEvaluacion.global.e02}</strong>, 
-                    Colaboración (E03): <strong>${datosEvaluacion.global.e03}</strong>, Impacto (E04): <strong>${datosEvaluacion.global.e04}</strong>.<br>
-                    <em>Actualización en tiempo real cada 5 segundos cuando está activo.</em>
-                `;
-            }
-        }
-
-        function actualizarGraficos() {
-            if (!datosEvaluacion.global) return;
-
-            const labels = ['Liderazgo', 'Innovación', 'Colaboración', 'Impacto'];
-            const dataBarras = [
-                parseFloat(datosEvaluacion.global.e01),
-                parseFloat(datosEvaluacion.global.e02),
-                parseFloat(datosEvaluacion.global.e03),
-                parseFloat(datosEvaluacion.global.e04)
-            ];
-
-            // 1. Gráfico de barras
-            const ctxBarras = document.getElementById('graficoBarras').getContext('2d');
-            if (graficos.barras) graficos.barras.destroy();
-            graficos.barras = new Chart(ctxBarras, {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Promedio',
-                        data: dataBarras,
-                        backgroundColor: ['#1877f2', '#28a745', '#ffc107', '#dc3545']
-                    }]
-                },
-                options: { 
-                    responsive: true, 
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: { y: { beginAtZero: true, max: 5 } }
-                }
-            });
-
-            // 2. Gráfico de pastel
-            const bajo = posiciones.filter(p => datosEvaluacion[p].promedio <= 2).length;
-            const medio = posiciones.filter(p => datosEvaluacion[p].promedio > 2 && datosEvaluacion[p].promedio <= 4).length;
-            const alto = posiciones.filter(p => datosEvaluacion[p].promedio > 4).length;
-            const ctxPastel = document.getElementById('graficoPastel').getContext('2d');
-            if (graficos.pastel) graficos.pastel.destroy();
-            graficos.pastel = new Chart(ctxPastel, {
-                type: 'pie',
-                data: {
-                    labels: ['Bajo', 'Medio', 'Alto'],
-                    datasets: [{
-                        data: [bajo, medio, alto],
-                        backgroundColor: ['#28a745', '#ffc107', '#dc3545']
-                    }]
-                },
-                options: { 
-                    responsive: true, 
-                    maintainAspectRatio: false,
-                    plugins: { legend: { position: 'bottom' } }
-                }
-            });
-
-            // 3. Gráfico de línea (tendencia)
-            const ctxLinea = document.getElementById('graficoLinea').getContext('2d');
-            if (graficos.linea) graficos.linea.destroy();
-            const labelsLinea = tendenciaHistorica.map((_, i) => `T${i+1}`);
-            graficos.linea = new Chart(ctxLinea, {
-                type: 'line',
-                data: {
-                    labels: labelsLinea,
-                    datasets: [{
-                        label: 'Promedio',
-                        data: tendenciaHistorica,
-                        borderColor: '#1877f2',
-                        backgroundColor: 'rgba(24, 119, 242, 0.1)',
-                        tension: 0.4,
-                        fill: true
-                    }]
-                },
-                options: { 
-                    responsive: true, 
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: { y: { beginAtZero: true, max: 5 } }
-                }
-            });
-
-            // 4. Gráfico Doughnut (top performers)
-            const topPosiciones = [...posiciones].sort((a, b) => datosEvaluacion[b].promedio - datosEvaluacion[a].promedio).slice(0, 3);
-            const topPromedios = topPosiciones.map(p => datosEvaluacion[p].promedio);
-            const topNombres = topPosiciones.map(p => p.split(' ')[0]);
-            const ctxDoughnut = document.getElementById('graficoDoughnut').getContext('2d');
-            if (graficos.doughnut) graficos.doughnut.destroy();
-            graficos.doughnut = new Chart(ctxDoughnut, {
-                type: 'doughnut',
-                data: {
-                    labels: topNombres,
-                    datasets: [{
-                        data: topPromedios,
-                        backgroundColor: ['#dc3545', '#ffc107', '#28a745']
-                    }]
-                },
-                options: { 
-                    responsive: true, 
-                    maintainAspectRatio: false,
-                    plugins: { legend: { position: 'bottom' } }
-                }
-            });
-
-            // 5. Gráfico Radar
-            const ctxRadar = document.getElementById('graficoRadar').getContext('2d');
-            if (graficos.radar) graficos.radar.destroy();
-            graficos.radar = new Chart(ctxRadar, {
-                type: 'radar',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Promedio',
-                        data: dataBarras,
-                        borderColor: '#1877f2',
-                        backgroundColor: 'rgba(24, 119, 242, 0.2)'
-                    }]
-                },
-                options: { 
-                    responsive: true, 
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: { r: { beginAtZero: true, max: 5 } }
-                }
-            });
-
-            // 6. Gráfico Polar Area
-            const ctxPolar = document.getElementById('graficoPolar').getContext('2d');
-            if (graficos.polar) graficos.polar.destroy();
-            graficos.polar = new Chart(ctxPolar, {
-                type: 'polarArea',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        data: dataBarras,
-                        backgroundColor: [
-                            'rgba(24, 119, 242, 0.6)',
-                            'rgba(40, 167, 69, 0.6)',
-                            'rgba(255, 193, 7, 0.6)',
-                            'rgba(220, 53, 69, 0.6)'
-                        ]
-                    }]
-                },
-                options: { 
-                    responsive: true, 
-                    maintainAspectRatio: false,
-                    plugins: { legend: { position: 'bottom' } },
-                    scales: { r: { beginAtZero: true, max: 5 } }
-                }
-            });
-
-            // 7. Gráfico de barras horizontal
-            const ctxBarrasH = document.getElementById('graficoBarrasHorizontal').getContext('2d');
-            if (graficos.barrasH) graficos.barrasH.destroy();
-            const posNombres = posiciones.map(p => p.split(' ').slice(0, 2).join(' '));
-            const posPromedios = posiciones.map(p => datosEvaluacion[p].promedio);
-            graficos.barrasH = new Chart(ctxBarrasH, {
-                type: 'bar',
-                data: {
-                    labels: posNombres,
-                    datasets: [{
-                        label: 'Promedio',
-                        data: posPromedios,
-                        backgroundColor: posPromedios.map(p => {
-                            if (p <= 2) return '#28a745';
-                            if (p <= 4) return '#ffc107';
-                            return '#dc3545';
-                        })
-                    }]
-                },
-                options: { 
-                    indexAxis: 'y',
-                    responsive: true, 
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: { x: { beginAtZero: true, max: 5 } }
-                }
-            });
-
-            // 8. Gráfico de área
-            const ctxArea = document.getElementById('graficoArea').getContext('2d');
-            if (graficos.area) graficos.area.destroy();
-            graficos.area = new Chart(ctxArea, {
-                type: 'line',
-                data: {
-                    labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct'],
-                    datasets: [{
-                        label: 'Evolución',
-                        data: tendenciaHistorica.length >= 10 ? tendenciaHistorica : [...Array(10 - tendenciaHistorica.length).fill(3), ...tendenciaHistorica],
-                        borderColor: '#28a745',
-                        backgroundColor: 'rgba(40, 167, 69, 0.3)',
-                        fill: true,
-                        tension: 0.4
-                    }]
-                },
-                options: { 
-                    responsive: true, 
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: { y: { beginAtZero: true, max: 5 } }
-                }
-            });
-
-            // 9. Gráfico mixto
-            const ctxMixto = document.getElementById('graficoMixto').getContext('2d');
-            if (graficos.mixto) graficos.mixto.destroy();
-            graficos.mixto = new Chart(ctxMixto, {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Promedio',
-                        data: dataBarras,
-                        backgroundColor: 'rgba(24, 119, 242, 0.5)',
-                        borderColor: '#1877f2',
-                        borderWidth: 2
-                    }, {
-                        label: 'Meta',
-                        data: [4.5, 4.5, 4.5, 4.5],
-                        type: 'line',
-                        borderColor: '#dc3545',
-                        borderWidth: 2,
-                        borderDash: [5, 5],
-                        fill: false
-                    }]
-                },
-                options: { 
-                    responsive: true, 
-                    maintainAspectRatio: false,
-                    plugins: { legend: { position: 'bottom' } },
-                    scales: { y: { beginAtZero: true, max: 5 } }
-                }
-            });
-        }
-
-        function iniciarActualizacionAutomatica() {
-            if (intervaloActualizacion) {
-                detenerActualizacion();
-            }
-            
-            isPaused = false;
-            generarDatos();
-            
-            intervaloActualizacion = setInterval(() => {
-                if (!isPaused) {
-                    generarDatos();
-                }
-            }, 5000);
-            
-            actualizarEstado('running');
-        }
-
-        function pausarActualizacion() {
-            if (intervaloActualizacion) {
-                isPaused = !isPaused;
-                actualizarEstado(isPaused ? 'paused' : 'running');
-            }
-        }
-
-        function detenerActualizacion() {
-            if (intervaloActualizacion) {
-                clearInterval(intervaloActualizacion);
-                intervaloActualizacion = null;
-                isPaused = false;
-                actualizarEstado('stopped');
-            }
-        }
-
-        function actualizarEstado(estado) {
-            const indicator = document.getElementById('statusIndicator');
-            indicator.className = 'status-indicator';
-            
-            switch(estado) {
-                case 'running':
-                    indicator.classList.add('status-running');
-                    indicator.innerHTML = '<i class="fas fa-circle"></i> Ejecutándose';
-                    break;
-                case 'paused':
-                    indicator.classList.add('status-paused');
-                    indicator.innerHTML = '<i class="fas fa-circle"></i> Pausado';
-                    break;
-                case 'stopped':
-                    indicator.classList.add('status-stopped');
-                    indicator.innerHTML = '<i class="fas fa-circle"></i> Detenido';
-                    break;
-            }
-        }
-
-        function exportarDatos() {
+        async function exportToPDF() {
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF();
-            doc.setFontSize(20);
-            doc.text('Reporte de Gestión del Talento Humano - Meta', 20, 20);
-            doc.setFontSize(12);
-            doc.text(`Fecha: ${new Date().toLocaleDateString('es-ES')}`, 20, 30);
-            doc.text('Promedio General: ' + (datosEvaluacion.global ? datosEvaluacion.global.promedio : 'N/A'), 20, 40);
-            
-            let y = 60;
-            doc.text('Resumen de Evaluación:', 20, y);
-            y += 10;
-            
-            posiciones.forEach(posicion => {
-                if (y > 270) {
-                    doc.addPage();
-                    y = 20;
-                }
-                doc.text(`${posicion}: ${datosEvaluacion[posicion].promedio.toFixed(2)}`, 30, y);
-                y += 8;
-            });
-            
-            doc.save('Reporte_Talento_Meta.pdf');
+            const element = document.querySelector('.employees-section');
+            const canvas = await html2canvas(element);
+            const imgData = canvas.toDataURL('image/png');
+            const imgWidth = 210;
+            const pageHeight = 295;
+            const imgHeight = (canvas.height * imgWidth) / canvas.width;
+            let heightLeft = imgHeight;
+            let position = 0;
+
+            doc.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+            heightLeft -= pageHeight;
+
+            while (heightLeft >= 0) {
+                position = heightLeft - imgHeight;
+                doc.addPage();
+                doc.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+            }
+
+            doc.save('empleados.pdf');
         }
 
-        window.onload = function() {
-            inicializarTabla();
-        };
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', newTheme);
+            document.querySelector('.theme-toggle i').className = `fas fa-${newTheme === 'dark' ? 'moon' : 'sun'}`;
+            localStorage.setItem('theme', newTheme);
+        }
+
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    closeModal();
+                }
+            });
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // Initialize theme
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.body.setAttribute('data-theme', savedTheme);
+        document.querySelector('.theme-toggle i').className = `fas fa-${savedTheme === 'dark' ? 'moon' : 'sun'}`;
+
+        createStars();
+        updateClock();
+        setInterval(updateClock, 1000);
+        renderEmployees();
+        renderActivities();
+        renderPerformance();
+        renderTasks();
+        renderVacations();
+        renderNotifications();
+        updateStats();
     </script>
 </body>
 </html>
